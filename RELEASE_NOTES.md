@@ -1,3 +1,11 @@
+# MarkD 1.0 (build 25)
+
+- Recuperación de borradores de documentos guardados y sin nombre. El borrador se abre como copia y conserva el archivo original.
+- Guardado inmediato con ⌘S y Archivo → Guardar después de abrir desde Recientes de Bienvenida. La prueba de la app instalada incluyó seis guardados con ⌘S, tres después de reiniciar, y verificación del contenido de la última reapertura.
+- Comando **Buscar actualizaciones…** integrado con Sparkle. El piloto Beta 18 → Beta 19 se probó en otra Mac. El canal estable para la 1.0 está pendiente.
+
+Esta versión del código corresponde a la 1.0 validada localmente. La descarga pública disponible es la Beta 19 piloto. [Resultados y límites](docs/VALIDATION.md)
+
 # MarkD 0.2.0 Beta 14 (build 14)
 
 Entrega local del 25 de noviembre de 2026. El selector compacto usa el color primario de macOS para que los rótulos de Editar, Vista previa y RAW se lean en los seis temas. La estimación de contraste en capturas pasó de 2,71–3,92:1 a 7,50–14,17:1 al tamaño mínimo en QA aislada.

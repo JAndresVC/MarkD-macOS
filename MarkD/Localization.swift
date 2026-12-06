@@ -62,6 +62,20 @@ struct WelcomeStrings {
     let dismiss: String
 }
 
+struct RecoveryStrings {
+    let title: String
+    let menuTitle: String
+    let instructions: String
+    let empty: String
+    let untitled: String
+    let openCopy: String
+    let discard: String
+    let confirmDiscard: String
+    let cancel: String
+    let readError: String
+    let writeError: String
+}
+
 struct L10n {
     // View modes
     let edit: String
@@ -76,6 +90,9 @@ struct L10n {
     let loadingDocument: String
 
     // Menus
+    let checkForUpdates: String
+    let updatesUnavailable: String
+    let updatesUnavailableDetail: String
     let theme: String
     let fontSize: String
     let increase: String
@@ -108,6 +125,7 @@ struct L10n {
     let themeDracula: String
 
     let welcome: WelcomeStrings
+    let recovery: RecoveryStrings
 
     // Optional sample document, opened from the welcome window.
     let welcomeDoc: String
@@ -132,6 +150,9 @@ struct L10n {
         noHeadings: "No Headings",
         noHeadingsHint: "Add headings with # to see the outline.",
         loadingDocument: "Preparing document…",
+        checkForUpdates: "Check for Updates…",
+        updatesUnavailable: "Updates are not available yet",
+        updatesUnavailableDetail: "This build does not have an update channel configured.",
         theme: "Theme",
         fontSize: "Font Size",
         increase: "Increase",
@@ -170,6 +191,14 @@ struct L10n {
             openError: "Couldn’t open the document",
             dismiss: "OK"
         ),
+        recovery: RecoveryStrings(
+            title: "Recoverable Drafts", menuTitle: "Recover Drafts…",
+            instructions: "Open a draft as a new document. The original file stays intact.",
+            empty: "No recoverable drafts.", untitled: "Untitled document",
+            openCopy: "Open Copy", discard: "Discard Draft", confirmDiscard: "Discard this draft?",
+            cancel: "Cancel", readError: "Some drafts could not be accessed.",
+            writeError: "Couldn’t update the recovery draft. Save the document to keep your changes."
+        ),
         welcomeDoc: """
         # Welcome to MarkD
 
@@ -201,6 +230,9 @@ struct L10n {
         noHeadings: "Sin encabezados",
         noHeadingsHint: "Añade encabezados con # para ver el esquema.",
         loadingDocument: "Preparando documento…",
+        checkForUpdates: "Buscar actualizaciones…",
+        updatesUnavailable: "Las actualizaciones aún no están disponibles",
+        updatesUnavailableDetail: "Esta compilación no tiene un canal de actualización configurado.",
         theme: "Tema",
         fontSize: "Tamaño de letra",
         increase: "Aumentar",
@@ -239,6 +271,14 @@ struct L10n {
             openError: "No se pudo abrir el documento",
             dismiss: "Aceptar"
         ),
+        recovery: RecoveryStrings(
+            title: "Borradores recuperables", menuTitle: "Recuperar borradores…",
+            instructions: "Abre un borrador como documento nuevo. El archivo original queda intacto.",
+            empty: "No hay borradores recuperables.", untitled: "Documento sin nombre",
+            openCopy: "Abrir copia", discard: "Descartar borrador", confirmDiscard: "¿Descartar este borrador?",
+            cancel: "Cancelar", readError: "No se pudo acceder a algunos borradores.",
+            writeError: "No se pudo actualizar el borrador. Guarda el documento para conservar los cambios."
+        ),
         welcomeDoc: """
         # Bienvenido a MarkD
 
@@ -270,6 +310,9 @@ struct L10n {
         noHeadings: "Sense encapçalaments",
         noHeadingsHint: "Afegeix encapçalaments amb # per veure l'esquema.",
         loadingDocument: "Preparant el document…",
+        checkForUpdates: "Cerca actualitzacions…",
+        updatesUnavailable: "Les actualitzacions encara no estan disponibles",
+        updatesUnavailableDetail: "Aquesta compilació no té cap canal d’actualització configurat.",
         theme: "Tema",
         fontSize: "Mida de la lletra",
         increase: "Augmenta",
@@ -308,6 +351,14 @@ struct L10n {
             openError: "No s’ha pogut obrir el document",
             dismiss: "D’acord"
         ),
+        recovery: RecoveryStrings(
+            title: "Esborranys recuperables", menuTitle: "Recupera esborranys…",
+            instructions: "Obre un esborrany com a document nou. El fitxer original queda intacte.",
+            empty: "No hi ha esborranys recuperables.", untitled: "Document sense títol",
+            openCopy: "Obre una còpia", discard: "Descarta l’esborrany", confirmDiscard: "Vols descartar aquest esborrany?",
+            cancel: "Cancel·la", readError: "No s’ha pogut accedir a alguns esborranys.",
+            writeError: "No s’ha pogut actualitzar l’esborrany. Desa el document per conservar els canvis."
+        ),
         welcomeDoc: """
         # Benvingut a MarkD
 
@@ -339,6 +390,9 @@ struct L10n {
         noHeadings: "見出しがありません",
         noHeadingsHint: "# で見出しを追加するとアウトラインが表示されます。",
         loadingDocument: "書類を準備中…",
+        checkForUpdates: "アップデートを確認…",
+        updatesUnavailable: "アップデートはまだ利用できません",
+        updatesUnavailableDetail: "このビルドにはアップデートチャンネルが設定されていません。",
         theme: "テーマ",
         fontSize: "文字サイズ",
         increase: "拡大",
@@ -376,6 +430,14 @@ struct L10n {
             recentsHint: "開いた書類がここに表示されます。",
             openError: "書類を開けませんでした",
             dismiss: "OK"
+        ),
+        recovery: RecoveryStrings(
+            title: "復元できる下書き", menuTitle: "下書きを復元…",
+            instructions: "下書きを新しい書類として開きます。元のファイルはそのまま残ります。",
+            empty: "復元できる下書きはありません。", untitled: "名称未設定の書類",
+            openCopy: "コピーを開く", discard: "下書きを破棄", confirmDiscard: "この下書きを破棄しますか？",
+            cancel: "キャンセル", readError: "一部の下書きにアクセスできませんでした。",
+            writeError: "復元用の下書きを更新できませんでした。変更を残すには書類を保存してください。"
         ),
         welcomeDoc: """
         # MarkD へようこそ

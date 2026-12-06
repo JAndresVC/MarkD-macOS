@@ -1,17 +1,20 @@
 # MarkD: guía del proyecto
 
-Estado técnico de MarkD 0.2.0 Beta 14 (build 14), entrega local del 2026-11-25. Véanse [los resultados de validación](docs/VALIDATION.md).
+Estado técnico de MarkD 1.0 (build 25), validada localmente el 2026-12-05. Véanse [los resultados de validación](docs/VALIDATION.md).
 
 ## Objetivo y alcance
 
-Lector y editor Markdown nativo para macOS, con lectura cómoda, edición predecible, navegación por teclado y varias ventanas. La beta no declara estabilidad 1.0 ni distribución pública de instaladores.
+Lector y editor Markdown nativo para macOS, con lectura cómoda, edición predecible, navegación por teclado y varias ventanas. El código de la 1.0 corresponde a la entrega local validada. La distribución pública del instalador está pendiente.
 
 ## Arquitectura
 
-- Proyecto y esquema: `MarkD.xcodeproj`, MarkD. Mínimo declarado macOS 26.4; su ejecución está sin validar y aplazada por falta de entorno. La estabilización local se evalúa en macOS 27.2.1. Beta 13 se verificó con Xcode 27.2 y SDK macOS 27.2.
-- SwiftUI y AppKit, sin dependencias externas de ejecución, WebView ni servicios de red. Las herramientas aisladas de empaquetado son dependencias de desarrollo.
+- Proyecto `MarkD.xcodeproj` y esquema MarkD. El mínimo declarado es macOS 26.4. La 1.0 se verificó en macOS 27.3 con Xcode 27.2 sobre Apple Silicon. La ejecución en 26.4 sigue pendiente.
+- El editor y la Vista previa usan SwiftUI y AppKit. El actualizador usa Sparkle 2.10.1, fijado en Swift Package Manager. Las herramientas aisladas de empaquetado se usan durante el desarrollo.
 - `MarkDAppDelegate.applicationDidFinishLaunching` configura `NSDocumentController.shared.autosavingDelay = 1`. SwiftUI debe crear antes su controlador; consultar el singleton desde `App.init` hizo fallar el arranque de una sonda experimental. Conservar este punto del ciclo de vida. Es una espera mínima, sin garantía de escritura inmediata.
 - `FileDocument` y `DocumentGroup` gestionan lectura, guardado, autosave, conflictos y ventanas. La migración a otra API de documentos permanece aplazada.
+- La escritura de borradores recuperables cubre archivos existentes y documentos sin nombre. El borrador se retira al confirmar que el archivo guardado contiene los mismos bytes. La recuperación abre una copia para preservar el original.
+- ⌘S y Archivo → Guardar encolan la actividad de guardado de `NSDocument` sin espera síncrona. La regresión principal abre un archivo desde Recientes de Bienvenida y guarda inmediatamente, también tras reiniciar.
+- Sparkle verifica el catálogo y el paquete antes de instalar. El catálogo y la clave pública se configuran mediante `MARKD_UPDATE_FEED_URL` y `MARKD_UPDATE_PUBLIC_KEY`. La 1.0 local se compila con ambos valores vacíos. Las claves privadas deben permanecer fuera de Git.
 - UTF-8 estricto, conservando BOM, Unicode y saltos de línea. Bytes inválidos producen error; no hay reparación ni conversión automática de otras codificaciones.
 - Parser/esquema ignoran solamente el BOM inicial en su copia de análisis. El editor y los bytes guardados lo conservan.
 - Un `NSTextView` permanece vivo entre Editar, Vista previa y RAW. Conservar selección, foco, posición y Undo. RAW permite seleccionar, copiar y buscar, sin edición.
@@ -36,6 +39,8 @@ Lector y editor Markdown nativo para macOS, con lectura cómoda, edición predec
 | `MarkD/ContentView.swift` | Modos, split view y toolbar |
 | `MarkD/EditorView.swift` | Editor nativo, foco, Buscar, Undo y estilos |
 | `MarkD/MarkDocument.swift` | Lectura/escritura UTF-8 y tipos de documento |
+| `MarkD/RecoveryDraft.swift`, `RecoveryStore.swift`, `RecoveryView.swift` | Persistencia y recuperación de borradores |
+| `MarkD/UpdateCommands.swift` | Comando manual de actualizaciones y configuración de Sparkle |
 | `MarkD/MarkdownParser.swift` | Bloques, encabezados y parsing inline |
 | `MarkD/MarkdownPreviewView.swift` | Vista previa, carga y navegación |
 | `MarkD/DerivedValueCache.swift` | Fuente exacta, worker cancelable y cachés |
@@ -63,7 +68,7 @@ Desde la raíz:
 
 El iniciador no cierra una app ya abierta. `script/build_and_run.sh` es la entrada de recompilación: solicita cierre normal y espera la resolución de documentos sin guardar; no fuerza el cierre.
 
-El runner ejecuta once suites, conserva logs y códigos reales, continúa después de fallos y termina con salida no cero si alguna suite falla. La ruta opcional a un bundle añade metadatos. Benchmarks y pruebas UI se ejecutan por separado.
+El runner ejecuta doce suites, conserva logs y códigos reales, continúa después de fallos y termina con salida no cero si alguna suite falla. La ruta opcional a un bundle añade metadatos. Benchmarks y pruebas UI se ejecutan por separado.
 
 ```bash
 ./script/benchmark_large_document.sh
@@ -83,7 +88,7 @@ uv pip install --python .build/dmg-tools/bin/python --require-hashes -r script/d
 ./script/package_dmg.sh
 ```
 
-El resultado es `dist/MarkD-0.2.0-Beta-13-Installer.dmg`. El script compila Release, exige SDK 27 o posterior, verifica metadatos/icono/firma e integridad y no sobrescribe DMG existentes. Acepta otra ruta de salida libre como primer argumento. `dmgbuild` 1.6.7, `ds-store` 1.3.3 y `mac-alias` 2.2.3 tienen versiones/hashes fijados en `script/dmg/requirements.txt`; solo se usan para desarrollo.
+El resultado es `dist/MarkD-1.0-Installer.dmg`. El script compila Release, exige SDK 27 o posterior, verifica los metadatos, el icono, la firma y la integridad. Acepta otra ruta de salida libre y rechaza sobrescribir un DMG. Los requisitos de desarrollo del instalador tienen versiones y hashes fijados en `script/dmg/requirements.txt`.
 
 El layout nativo muestra MarkD y Aplicaciones sobre fondo claro. Su configuración y fondo viven en `script/dmg/`; no cambia preferencias globales de Finder. Después de montar la imagen en solo lectura, comprobarla con:
 
@@ -97,13 +102,13 @@ Cada entrega que modifique la app o corrija errores debe incrementar beta/build 
 
 ## Límites abiertos
 
-- **Pérdida de edición anterior al guardado/autosave:** comprobada al terminar el proceso antes de persistir los bytes. Guardar con ⌘S y comprobar que termine para un cambio importante. No prometer recuperación de cada pulsación.
+- **Pérdida de ediciones aún sin persistir.** La recuperación llega hasta el último borrador escrito. Para un cambio importante, guarda con ⌘S y comprueba que termine.
 - Escrituras externas directas pueden mantener la vista antigua hasta resolver el conflicto nativo. Las pruebas de escritura coordinada no prueban sincronización en vivo con todos los editores.
 - Beta 14 comprobó el contraste del selector compacto en los seis temas a 560 × 360 puntos de contenido en copia aislada y su funcionamiento a 560 puntos de ancho en la app instalada. La altura mínima en la instalación y el cruce de la corrección con los cuatro idiomas siguen pendientes.
 - Se reprodujo la desaparición de las entradas de Recientes al actualizar entre dos compilaciones con firma local. Los archivos permanecieron intactos. Queda aislar el papel de la firma.
 - Párrafos/código individuales enormes, edición sostenida y memoria/Leaks necesitan más cobertura. Las filas de listas grandes tienen la corrección bajo demanda de Beta 10.
-- QA-12 está corregido para el recorrido de apertura de bienvenida reproducido. Faltan más documentos/volúmenes y comprobar la actualización instalada y el uso diario.
-- VoiceOver hablado permanece aplazado. La ejecución en macOS 26.4 queda sin validar por falta de entorno y no bloquea por sí sola la estabilización local en macOS 27.2.1. La prueba parcial con Reducir movimiento activo no aprueba toda la accesibilidad.
+- Los recorridos de apertura y guardado controlados pasaron en la 1.0. Queda ampliar la cobertura a más documentos y volúmenes.
+- VoiceOver hablado y la ejecución en macOS 26.4 permanecen aplazados. Hay una prueba histórica de navegación al encabezado final con Reducir movimiento activo.
 - Tablas, imágenes, tareas, notas al pie, filtrado del esquema y tema automático son propuestas; no figuran como implementados.
 - iPhone/iPad y distribución pública de binarios quedan fuera del alcance de estabilización actual.
 
@@ -117,11 +122,13 @@ Cada entrega que modifique la app o corrija errores debe incrementar beta/build 
 | Beta 12 entregada | Apertura nativa desde bienvenida, guardados/Undo, Recientes/reinicio y versiones exactas en el caso controlado |
 | Beta 13 entregada | Autoguardado periódico de un segundo, comparación y recuperación, Undo/Redo, varias ventanas, archivo grande y DMG local |
 | Beta 14 entregada | Contraste del selector compacto, seis temas, comprobación instalada y DMG local |
-| Cierre de estabilización | Investigar continuidad de Recientes, validar uso diario, otros documentos y volúmenes, y evaluar recuperación anterior al autosave. macOS 26.4 y VoiceOver hablado siguen aplazados. |
-| RC1 | Congelar funciones y usar durante 7 a 14 días; sin bugs críticos ni pérdida de contenido cuyo guardado/autosave había terminado |
-| 1.0 local | Cumplir los criterios y aceptar la candidata; no implica por sí mismo un instalador público notarizado |
+| Beta 18 y 19 piloto | Descarga, primera apertura y actualización desde la app en otra Mac |
+| Beta 20 | Borradores recuperables de archivos existentes y documentos sin nombre |
+| RC3 y 1.0 local | Guardado inmediato desde Recientes de Bienvenida, también tras reiniciar |
+| Instalador público | Pendiente de Developer ID, notarización y prueba de instalación con Gatekeeper |
+| Actualizaciones de la 1.0 pública | Configurar y probar un canal estable firmado antes de anunciarlo |
 
-Antes de RC1 debe evaluarse una mitigación o aceptar expresamente el límite anterior al autosave. Una nueva corrección de la app requiere Beta 15 y un DMG local validado. El roadmap no garantiza número de betas/fechas ni autoriza nuevas funcionalidades.
+Antes de ofrecer una actualización del piloto a la edición estable, comprobar la transición entre firmas, incluidos documentos y Recientes.
 
 ## Reglas de colaboración y relevo
 
@@ -154,4 +161,4 @@ Antes de publicar, verificar el estado final con Gitleaks, TruffleHog y las regl
 
 El código Beta 12 se publicó en [JAndresVC/MarkD-macOS](https://github.com/JAndresVC/MarkD-macOS), rama `main`, con licencia MIT. El primer envío fue el commit `fa13d9a`, revisado antes de publicar. El remoto `origin` de esta copia apunta a ese repositorio. La actualización de Beta 13 incorpora autoguardado periódico y su documentación de validación. La historia pública sigue siendo independiente y conserva MIT y los créditos aprobados.
 
-La publicación del código como beta y la distribución de una app notarizada siguen siendo decisiones separadas.
+La copia de código 1.0 se prepara sobre el historial público existente, con sus pruebas y documentación. La descarga pública disponible corresponde a las betas piloto. El DMG de la 1.0 queda pendiente de la decisión sobre Developer ID y de la prueba de distribución.

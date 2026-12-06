@@ -40,7 +40,7 @@ run_suite() {
 
 for suite in test_parser test_themes test_accessibility test_localization \
     test_preview_search test_preview_scroll test_preview_document test_document_safety test_document_io \
-    test_editor_navigation test_editor_find; do
+    test_recovery_drafts test_editor_navigation test_editor_find; do
     run_suite "$suite"
 done
 if (( $# == 1 )); then

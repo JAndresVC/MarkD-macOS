@@ -12,6 +12,14 @@ Recorrido de integración sobre un Release firmado con App Sandbox y acceso a ar
 
 Si aparece un error, conservar el texto mediante Guardar como en una copia separada antes de cerrar. Capturar el aviso, estado Edited, bytes y errores nativos; no cambiar permisos ni desactivar el sandbox para que pase.
 
+### Guardado inmediato después de abrir desde Recientes
+
+1. En una copia Release de QA firmada y con sandbox, abrir un Markdown sintético UTF-8 con BOM y CRLF, cerrar el documento y salir de la app. Al volver a iniciar, el archivo debe estar en Recientes de Bienvenida.
+2. Abrirlo desde esa lista. En cuanto aparezca el editor, insertar una letra y pulsar `⌘S` inmediatamente, sin esperar al autoguardado.
+3. Comprobar que la ventana responde, que no hay alerta ni estado Edited persistente y que el archivo original contiene exactamente el cambio, incluidos BOM, CRLF y Unicode. Cerrar y reabrir desde Recientes para corroborar la escritura.
+4. Repetir varias veces, también tras reiniciar el proceso. Registrar cada escritura en la ruta original y el cambio de PID. Comparar con Archivo → Guardar y con un documento abierto mediante Archivo → Abrir reciente. Si la interfaz se bloquea, registrar el estado del archivo y tomar una muestra del proceso de QA antes de terminarlo.
+5. Abrir un documento nuevo y escribir texto. Pulsar ⌘S, cancelar el panel, confirmar que el texto permanece y volver a pulsar ⌘S. Guardar el documento en una ruta de QA y comparar los bytes. Para verificar el retiro de un borrador recuperado, esperar a que concluya la comprobación del guardado antes de salir.
+
 Evidencia del 2026-11-10: Beta 11 instalada falló al guardar desde bienvenida, con preservación de versiones denegada; el control Abrir nativo pasó. La corrección Beta 12 pasó diez guardados, Recientes/reinicio y versiones con contenido exacto. Ver el [resumen público de validación](../docs/VALIDATION.md) para alcance y límites.
 
 ## Autoguardado y recuperación desde Beta 13

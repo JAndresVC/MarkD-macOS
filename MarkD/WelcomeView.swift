@@ -5,7 +5,6 @@ import AppKit
 /// only supplies entry points; it never reads, saves, or restores file contents.
 struct WelcomeView: View {
     @Environment(\.newDocument) private var newDocument
-    @Environment(\.openDocument) private var openDocument
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.controlActiveState) private var activeState
     @AppStorage("appLanguage") private var storedLanguage = AppLanguage.system.rawValue
@@ -57,8 +56,15 @@ struct WelcomeView: View {
             openingURL = nil
         }
         do {
-            try await openDocument(at: url)
-            dismissWindow(id: AppIdentity.welcomeWindowID)
+            let wasAlreadyOpen = NSDocumentController.shared.document(for: url) != nil
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.allowsRunningApplicationSubstitution = false
+            configuration.promptsUserIfNeeded = false
+            // Use the regular system open-file event for this copy of MarkD.
+            _ = try await NSWorkspace.shared.open(
+                [url], withApplicationAt: Bundle.main.bundleURL, configuration: configuration
+            )
+            if wasAlreadyOpen { dismissWindow(id: AppIdentity.welcomeWindowID) }
         } catch {
             present(error)
         }

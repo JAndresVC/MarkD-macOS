@@ -9,12 +9,16 @@ extension UTType {
 
 struct MarkDocument: FileDocument {
     var text: String
+    let recoveryID: UUID?
+    let recoverySourceName: String?
 
     static var readableContentTypes: [UTType] { [.markdownText, .plainText] }
     static var writableContentTypes: [UTType] { [.markdownText, .plainText] }
 
-    init(text: String = "") {
+    init(text: String = "", recoveryID: UUID? = nil, recoverySourceName: String? = nil) {
         self.text = text
+        self.recoveryID = recoveryID
+        self.recoverySourceName = recoverySourceName
     }
 
     init(configuration: ReadConfiguration) throws {
@@ -27,7 +31,7 @@ struct MarkDocument: FileDocument {
         // Foundation's encoding initializer strips a UTF-8 BOM. Validate without changing source bytes.
         guard let string = String(validating: data, as: UTF8.self)
         else { throw CocoaError(.fileReadCorruptFile) }
-        text = string
+        self.init(text: string)
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {

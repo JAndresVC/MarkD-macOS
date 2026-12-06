@@ -87,6 +87,9 @@ extension FocusedValues {
 
 struct ContentView: View {
     @Binding var document: MarkDocument
+    var fileURL: URL?
+    @ObservedObject var recovery: RecoveryStore
+    @State private var recoveryID: UUID
     @State private var viewMode: ViewMode = .edit
     @State private var editorFindController = EditorFindController()
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
@@ -99,6 +102,23 @@ struct ContentView: View {
 
     private var strings: L10n {
         AppLanguage.from(stored: storedLanguage).strings
+    }
+
+    init(document: Binding<MarkDocument>, fileURL: URL? = nil, recovery: RecoveryStore) {
+        _document = document
+        self.fileURL = fileURL
+        self.recovery = recovery
+        _recoveryID = State(initialValue: document.wrappedValue.recoveryID ?? UUID())
+    }
+
+    private var editorText: Binding<String> {
+        Binding(get: { document.text }, set: { text in
+            document.text = text
+            recovery.edited(RecoveryDraft(
+                id: recoveryID, sourceName: fileURL?.lastPathComponent ?? document.recoverySourceName,
+                fileURL: fileURL, updatedAt: Date(), text: text
+            ))
+        })
     }
 
     var body: some View {
@@ -115,7 +135,7 @@ struct ContentView: View {
                     .ignoresSafeArea()
 
                 EditorView(
-                    text: $document.text,
+                    text: editorText,
                     scrollToLine: $scrollToHeadingLine,
                     isEditable: viewMode == .edit,
                     isVisible: viewMode != .preview,
@@ -154,7 +174,21 @@ struct ContentView: View {
         .environment(\.l10n, strings)
         .focusedSceneValue(\.viewMode, $viewMode)
         .focusedSceneValue(\.editorFindController, viewMode == .preview ? nil : editorFindController)
-        .onAppear { dismissWindow(id: AppIdentity.welcomeWindowID) }
+        .onAppear {
+            recovery.mounted(recoveryID)
+            dismissWindow(id: AppIdentity.welcomeWindowID)
+        }
+        .onDisappear { recovery.closed(recoveryID, fileURL: fileURL) }
+        .onChange(of: fileURL) { _, url in recovery.fileURLChanged(recoveryID, to: url) }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if recovery.writeFailures.contains(recoveryID) {
+                Label(strings.recovery.writeError, systemImage: "exclamationmark.triangle")
+                    .font(.callout)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+                    .background(.regularMaterial)
+            }
+        }
         // Reserve room for the sidebar, a readable document, and the labelled
         // mode menu instead of letting AppKit move it into toolbar overflow.
         .frame(minWidth: 560, minHeight: 360)
@@ -171,5 +205,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(document: .constant(MarkDocument()))
+    ContentView(document: .constant(MarkDocument()), recovery: RecoveryStore())
 }
