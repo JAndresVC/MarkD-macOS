@@ -1,10 +1,10 @@
 # MarkD: guía del proyecto
 
-Estado técnico de MarkD 1.0 (build 25), validada localmente el 2026-12-05. Véanse [los resultados de validación](docs/VALIDATION.md).
+MarkD 1.0 (build 25) se publicó como versión estable el 2026-12-07. [Instalador en GitHub Releases](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.0) · [Resultados de validación](docs/VALIDATION.md)
 
 ## Objetivo y alcance
 
-Lector y editor Markdown nativo para macOS, con lectura cómoda, edición predecible, navegación por teclado y varias ventanas. El código de la 1.0 corresponde a la entrega local validada. La distribución pública del instalador está pendiente.
+Lector y editor Markdown nativo para macOS, con lectura cómoda, edición predecible, navegación por teclado y varias ventanas. La distribución estable de la 1.0 usa un DMG firmado con Developer ID y notarizado por Apple.
 
 ## Arquitectura
 
@@ -14,7 +14,7 @@ Lector y editor Markdown nativo para macOS, con lectura cómoda, edición predec
 - `FileDocument` y `DocumentGroup` gestionan lectura, guardado, autosave, conflictos y ventanas. La migración a otra API de documentos permanece aplazada.
 - La escritura de borradores recuperables cubre archivos existentes y documentos sin nombre. El borrador se retira al confirmar que el archivo guardado contiene los mismos bytes. La recuperación abre una copia para preservar el original.
 - ⌘S y Archivo → Guardar encolan la actividad de guardado de `NSDocument` sin espera síncrona. La regresión principal abre un archivo desde Recientes de Bienvenida y guarda inmediatamente, también tras reiniciar.
-- Sparkle verifica el catálogo y el paquete antes de instalar. El catálogo y la clave pública se configuran mediante `MARKD_UPDATE_FEED_URL` y `MARKD_UPDATE_PUBLIC_KEY`. La 1.0 local se compila con ambos valores vacíos. Las claves privadas deben permanecer fuera de Git.
+- Sparkle verifica el catálogo y el paquete antes de instalar. El catálogo y la clave pública se configuran mediante `MARKD_UPDATE_FEED_URL` y `MARKD_UPDATE_PUBLIC_KEY`. La build 25 estable tiene ambos valores vacíos y se instala manualmente desde el DMG. Las claves privadas deben permanecer fuera de Git.
 - UTF-8 estricto, conservando BOM, Unicode y saltos de línea. Bytes inválidos producen error; no hay reparación ni conversión automática de otras codificaciones.
 - Parser/esquema ignoran solamente el BOM inicial en su copia de análisis. El editor y los bytes guardados lo conservan.
 - Un `NSTextView` permanece vivo entre Editar, Vista previa y RAW. Conservar selección, foco, posición y Undo. RAW permite seleccionar, copiar y buscar, sin edición.
@@ -110,7 +110,7 @@ Cada entrega que modifique la app o corrija errores debe incrementar beta/build 
 - Los recorridos de apertura y guardado controlados pasaron en la 1.0. Queda ampliar la cobertura a más documentos y volúmenes.
 - VoiceOver hablado y la ejecución en macOS 26.4 permanecen aplazados. Hay una prueba histórica de navegación al encabezado final con Reducir movimiento activo.
 - Tablas, imágenes, tareas, notas al pie, filtrado del esquema y tema automático son propuestas; no figuran como implementados.
-- iPhone/iPad y distribución pública de binarios quedan fuera del alcance de estabilización actual.
+- Las versiones para iPhone y iPad quedan fuera del alcance de esta entrega.
 
 ## Roadmap por criterios
 
@@ -125,8 +125,8 @@ Cada entrega que modifique la app o corrija errores debe incrementar beta/build 
 | Beta 18 y 19 piloto | Descarga, primera apertura y actualización desde la app en otra Mac |
 | Beta 20 | Borradores recuperables de archivos existentes y documentos sin nombre |
 | RC3 y 1.0 local | Guardado inmediato desde Recientes de Bienvenida, también tras reiniciar |
-| Instalador público | Pendiente de Developer ID, notarización y prueba de instalación con Gatekeeper |
-| Actualizaciones de la 1.0 pública | Configurar y probar un canal estable firmado antes de anunciarlo |
+| Instalador público 1.0 | DMG notarizado publicado. Gatekeeper lo aceptó y se comprobó apertura, guardado y reapertura en una segunda Mac |
+| Actualizaciones futuras | Configurar un canal estable firmado y probar la actualización a una segunda build con documentos, ajustes y Recientes |
 
 Antes de ofrecer una actualización del piloto a la edición estable, comprobar la transición entre firmas, incluidos documentos y Recientes.
 
@@ -161,4 +161,4 @@ Antes de publicar, verificar el estado final con Gitleaks, TruffleHog y las regl
 
 El código Beta 12 se publicó en [JAndresVC/MarkD-macOS](https://github.com/JAndresVC/MarkD-macOS), rama `main`, con licencia MIT. El primer envío fue el commit `fa13d9a`, revisado antes de publicar. El remoto `origin` de esta copia apunta a ese repositorio. La actualización de Beta 13 incorpora autoguardado periódico y su documentación de validación. La historia pública sigue siendo independiente y conserva MIT y los créditos aprobados.
 
-La copia de código 1.0 se prepara sobre el historial público existente, con sus pruebas y documentación. La descarga pública disponible corresponde a las betas piloto. El DMG de la 1.0 queda pendiente de la decisión sobre Developer ID y de la prueba de distribución.
+La etiqueta pública `v1.0.0` apunta al commit de la build 25 validada. El DMG estable está firmado con Developer ID Application, lleva adjunto el ticket de Apple y está publicado para instalación manual. Las versiones piloto quedan como antecedentes. [Release estable de MarkD 1.0](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.0)

@@ -2,9 +2,9 @@
 
 Un espacio para tus palabras. MarkD es un lector y editor Markdown nativo para macOS, construido con SwiftUI y AppKit.
 
-Este árbol contiene el código de **MarkD 1.0 (build 25)**, validado localmente en macOS 27.3. El instalador público de la 1.0 está pendiente.
+**[Descargar MarkD 1.0 para Apple Silicon](https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.0.0/MarkD-1.0-build25-Notarized.dmg)**
 
-La descarga pública de prueba para Apple Silicon usa firma de desarrollo. [Descargar MarkD 0.2.0 Beta 19 (Piloto)](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v0.2.0-pilot.19).
+Abre el DMG y arrastra MarkD a Aplicaciones. El instalador estable de la build 25 está firmado con Developer ID y notarizado por Apple. [Notas de la versión y SHA-256](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.0)
 
 ![Markdown con formato en Vista previa](docs/screenshots/preview.jpg)
 
@@ -33,12 +33,12 @@ El editor y la Vista previa usan componentes nativos. Las listas grandes se mues
 
 El autoguardado nativo tiene un intervalo mínimo de un segundo. Tras una interrupción, MarkD ofrece los borradores disponibles. También se pueden consultar en **Archivo → Recuperar borradores…**. **Abrir copia** crea un documento nuevo y conserva el original.
 
-**MarkD → Buscar actualizaciones…** usa Sparkle cuando la compilación tiene un catálogo configurado. El canal público disponible corresponde al piloto.
+La 1.0 estable se instala manualmente desde GitHub Releases. El canal estable de **MarkD → Buscar actualizaciones…** está pendiente de configuración y pruebas.
 
 ## Requisitos
 
-- macOS 26.4 o posterior como mínimo declarado por el proyecto.
-- Xcode 27 con SDK macOS 27 para compilar.
+- Mac con Apple Silicon y macOS 26.4 o posterior para instalar la descarga.
+- Xcode 27 con SDK macOS 27 para compilar el código.
 
 La compilación y las pruebas de la 1.0 se realizaron en macOS 27.3 con Xcode 27.2 sobre Apple Silicon. La ejecución en macOS 26.4 sigue pendiente.
 
@@ -107,7 +107,7 @@ uv pip install --python .build/dmg-tools/bin/python --require-hashes -r script/d
 
 Genera `dist/MarkD-1.0-Installer.dmg`, con MarkD a la izquierda y Aplicaciones a la derecha. Valida la app y la imagen, y rechaza sobrescribir un archivo existente. Admite otra ruta de salida libre como primer argumento.
 
-Las herramientas del instalador tienen versiones y hashes fijados; no se incorporan a la app. Los paquetes usan firma local para pruebas y no son una distribución pública notarizada. Compilaciones y DMG se excluyen de Git.
+Las herramientas del instalador tienen versiones y hashes fijados y se usan durante el desarrollo. Este comando genera la imagen para pruebas locales. El instalador estable firmado y notarizado se distribuye como adjunto de GitHub Releases.
 
 ## Colaborar
 

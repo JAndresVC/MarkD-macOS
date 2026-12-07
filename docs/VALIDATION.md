@@ -1,5 +1,11 @@
 # Validación de MarkD
 
+## Distribución pública de MarkD 1.0 (build 25) · 2026-12-07
+
+El DMG estable se firmó con Developer ID Application. Apple aceptó la notarización sin advertencias y la validación del ticket adjunto y de Gatekeeper pasó. El archivo descargado desde GitHub coincidió byte por byte con el DMG local verificado. [Publicación y SHA-256](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.0)
+
+En una segunda Mac, Andrés confirmó que la app abrió, guardó con ⌘S y conservó la edición al reabrir desde Recientes. La versión de macOS de ese equipo no quedó registrada. El canal estable de Sparkle, la ejecución en macOS 26.4 y VoiceOver hablado siguen pendientes.
+
 ## MarkD 1.0 (build 25) · 2026-12-05
 
 Esta copia de código compiló en Release para arm64 con Xcode 27.2 en macOS 27.3 y la versión de Sparkle fijada en `Package.resolved`. Las doce suites de `script/test_all.sh` y la comprobación de metadatos del bundle terminaron con salida 0. La prueba de interfaz corresponde a la instalación local descrita a continuación.
@@ -8,7 +14,7 @@ En la 1.0 instalada en macOS 27.3, abrir un documento sintético desde Recientes
 
 En pruebas de recuperación con la Beta 20, se recuperaron borradores de un archivo existente y de un documento sin nombre tras un cierre forzado. La recuperación abrió una copia y preservó el original. Una edición que aún no se ha escrito en el borrador ni en el archivo puede perderse.
 
-La prueba del piloto en otra Mac comprobó la primera apertura de Beta 18 y la actualización desde el menú a Beta 19. La 1.0 local se compiló con el catálogo y la clave pública de Sparkle sin configurar. La instalación pública de la 1.0, el canal estable de Sparkle, la ejecución en macOS 26.4 y VoiceOver hablado siguen pendientes.
+La prueba del piloto en otra Mac comprobó la primera apertura de Beta 18 y la actualización desde el menú a Beta 19. La build 25 se compiló con el catálogo y la clave pública de Sparkle sin configurar.
 
 ## Beta 14 · 2026-11-25
 

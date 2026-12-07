@@ -4,7 +4,7 @@
 - Guardado inmediato con ⌘S y Archivo → Guardar después de abrir desde Recientes de Bienvenida. La prueba de la app instalada incluyó seis guardados con ⌘S, tres después de reiniciar, y verificación del contenido de la última reapertura.
 - Comando **Buscar actualizaciones…** integrado con Sparkle. El piloto Beta 18 → Beta 19 se probó en otra Mac. El canal estable para la 1.0 está pendiente.
 
-Esta versión del código corresponde a la 1.0 validada localmente. La descarga pública disponible es la Beta 19 piloto. [Resultados y límites](docs/VALIDATION.md)
+El DMG estable se publicó el 7 de diciembre de 2026 con firma Developer ID y notarización de Apple. En una segunda Mac se comprobó que abrió, guardó con ⌘S y conservó la edición al reabrir desde Recientes. [Descarga estable](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.0) · [Resultados y límites](docs/VALIDATION.md)
 
 # MarkD 0.2.0 Beta 14 (build 14)
 
