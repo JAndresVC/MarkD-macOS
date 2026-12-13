@@ -46,8 +46,8 @@ if [[ "$icon_name" != "AppIcon" || ! -f "$app_path/Contents/Resources/AppIcon.ic
     exit 1
 fi
 
-if [[ "$short_version" != "1.0" || "$build_version" != "25" || "$release_channel" != "Stable" ]]; then
-    print -u2 "FAIL: expected MarkD 1.0 Stable (build 25), found $short_version $release_channel (build $build_version)"
+if [[ "$short_version" != "1.0.1" || "$build_version" != "28" || "$release_channel" != "Stable" ]]; then
+    print -u2 "FAIL: expected MarkD 1.0.1 Stable (build 28), found $short_version $release_channel (build $build_version)"
     exit 1
 fi
 

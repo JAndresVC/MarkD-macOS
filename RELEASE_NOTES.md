@@ -1,3 +1,9 @@
+# MarkD 1.0.1 (build 28)
+
+- La edición estable incorpora el catálogo firmado de actualizaciones. Usa **MarkD → Buscar actualizaciones…** para consultar las próximas versiones.
+- Si tienes MarkD 1.0 (build 25), instala 1.0.1 con el DMG para habilitar las actualizaciones desde la app.
+- Requiere Apple Silicon y macOS 26.4 o posterior.
+
 # MarkD 1.0 (build 25)
 
 - Recuperación de borradores de documentos guardados y sin nombre. El borrador se abre como copia y conserva el archivo original.

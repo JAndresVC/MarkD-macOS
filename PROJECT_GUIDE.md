@@ -2,6 +2,10 @@
 
 MarkD 1.0 (build 25) se publicó como versión estable el 2026-12-07. [Instalador en GitHub Releases](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.0) · [Resultados de validación](docs/VALIDATION.md)
 
+## MarkD 1.0.1 (build 28)
+
+Release configura el catálogo HTTPS estable de GitHub Pages y la clave pública de Sparkle. La build 25 se actualiza una vez mediante el instalador DMG. Desde 1.0.1, **MarkD → Buscar actualizaciones…** consulta el catálogo estable. El ensayo local del 12 de diciembre de 2026 actualizó la build 26 a la 27 por HTTPS con una clave de prueba. Tras el reinicio se conservaron el documento, Recientes, Español y Sepia.
+
 ## Objetivo y alcance
 
 Lector y editor Markdown nativo para macOS, con lectura cómoda, edición predecible, navegación por teclado y varias ventanas. La distribución estable de la 1.0 usa un DMG firmado con Developer ID y notarizado por Apple.
@@ -88,7 +92,7 @@ uv pip install --python .build/dmg-tools/bin/python --require-hashes -r script/d
 ./script/package_dmg.sh
 ```
 
-El resultado es `dist/MarkD-1.0-Installer.dmg`. El script compila Release, exige SDK 27 o posterior, verifica los metadatos, el icono, la firma y la integridad. Acepta otra ruta de salida libre y rechaza sobrescribir un DMG. Los requisitos de desarrollo del instalador tienen versiones y hashes fijados en `script/dmg/requirements.txt`.
+El resultado es `dist/MarkD-1.0.1-Installer.dmg`. El script compila Release, exige SDK 27 o posterior, verifica los metadatos, el icono, la firma y la integridad. Acepta otra ruta de salida libre y rechaza sobrescribir un DMG. Los requisitos de desarrollo del instalador tienen versiones y hashes fijados en `script/dmg/requirements.txt`.
 
 El layout nativo muestra MarkD y Aplicaciones sobre fondo claro. Su configuración y fondo viven en `script/dmg/`; no cambia preferencias globales de Finder. Después de montar la imagen en solo lectura, comprobarla con:
 

@@ -2,9 +2,9 @@
 
 Un espacio para tus palabras. MarkD es un lector y editor Markdown nativo para macOS, construido con SwiftUI y AppKit.
 
-**[Descargar MarkD 1.0 para Apple Silicon](https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.0.0/MarkD-1.0-build25-Notarized.dmg)**
+**[Descargar MarkD 1.0.1 para Apple Silicon](https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.0.1/MarkD-1.0.1-build28-Notarized.dmg)**
 
-Abre el DMG y arrastra MarkD a Aplicaciones. El instalador estable de la build 25 está firmado con Developer ID y notarizado por Apple. [Notas de la versión y SHA-256](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.0)
+Abre el DMG y arrastra MarkD a Aplicaciones. El instalador estable de la build 28 está firmado con Developer ID y notarizado por Apple. [Notas de la versión y SHA-256](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.1)
 
 ![Markdown con formato en Vista previa](docs/screenshots/preview.jpg)
 
