@@ -1,0 +1,19 @@
+<?xml version="1.0" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>MarkD</title>
+        <item>
+            <title>1.0.1</title>
+            <pubDate>Sun, 13 Dec 2026 00:42:29 -0600</pubDate>
+            <sparkle:version>28</sparkle:version>
+            <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.0.1/MarkD-1.0.1-build28-Notarized.dmg" length="4210208" type="application/octet-stream" sparkle:edSignature="vBjAsYigyzGzeT8yTqbcm0N+TpOWnEALYfDf0Q6ow7A3AQ72utKQTCTID6SZrJhRaawaVaOSSCH5AjeWCOO5BQ=="></enclosure>
+        </item>
+    </channel>
+</rss><!-- sparkle-signatures:
+edSignature: MdQn2YoJdva4eBQDb+doMsrVU7ej1SSAUKuQQ/nCvtI1Fglc0kN8TqcwabGawkmW7LqOv9504CW8F78oNaqABg==
+length: 1137
+-->
