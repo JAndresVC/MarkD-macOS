@@ -1,0 +1,186 @@
+:root {
+  --ink: #101c37;
+  --body: #43516a;
+  --blue: #085acb;
+  --line: #dbe4f3;
+  --mist: #f3f7fd;
+  font: 100%/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, p, figure, fieldset { margin: 0; }
+a { color: inherit; text-underline-offset: .22em; }
+a:hover { color: var(--blue); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+svg {
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wrap { width: min(69rem, 90%); margin-inline: auto; }
+header, nav, .brand, nav a, footer, footer a, .download, label {
+  display: flex;
+  align-items: center;
+}
+header, footer { justify-content: space-between; }
+header { padding-block: 1.125rem; }
+.brand { gap: .38rem; font-size: 1.4rem; font-weight: 700; letter-spacing: -.045em; }
+nav { gap: clamp(.9rem, 3vw, 2.25rem); }
+nav a, footer a { min-height: 2.75rem; font-size: .94rem; font-weight: 550; }
+nav a { text-decoration: none; gap: .2em; }
+nav a:hover { text-decoration: underline; }
+nav svg { width: .95em; height: .95em; }
+.skip { position: absolute; top: -10rem; padding: .75rem; background: white; }
+.skip:focus { top: .75rem; left: .75rem; }
+
+.hero { isolation: isolate; padding-top: clamp(2rem, 4vw, 4rem); text-align: center; }
+h1 {
+  font-size: clamp(3.2rem, 7.2vw, 6.4rem);
+  line-height: 1.02;
+  letter-spacing: -.04em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+em {
+  display: inline-block;
+  color: var(--blue);
+  font: italic 1.04em/1 "Iowan Old Style", Baskerville, Georgia, serif;
+  letter-spacing: -.04em;
+}
+.intro {
+  color: var(--body);
+  max-width: min(35rem, 90%);
+  margin: 1.3rem auto 1.75rem;
+  font-size: clamp(1.08rem, 2vw, 1.28rem);
+  line-height: 1.42;
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+.download {
+  width: fit-content;
+  gap: .56rem;
+  margin-inline: auto;
+  padding: .95rem 1.65rem;
+  border-radius: 2rem;
+  background: var(--blue);
+  box-shadow: inset 0 1px 1px #ffffff58, 0 5px 14px #004fc62b;
+  color: white;
+  font-size: 1.06rem;
+  line-height: 1.4;
+  font-weight: 600;
+  text-decoration: none;
+}
+.download:hover { background: #004ba9; color: white; }
+.release { font-size: .875rem; color: var(--body); padding-inline: 1rem; }
+.release a { display: inline-block; padding-block: .85rem; }
+.release span::before { content: " · "; }
+
+.showcase { margin-top: clamp(1.5rem, 2vw, 2rem); }
+.screens { position: relative; }
+.screens::before {
+  content: "";
+  position: absolute;
+  inset: clamp(-16rem, -16vw, -7rem) 0 -2rem;
+  pointer-events: none;
+  z-index: -1;
+  background: url("ondas.svg") center bottom / 100% 100% no-repeat;
+}
+.screens a {
+  display: block;
+  width: min(58rem, 88%);
+  margin-inline: auto;
+  cursor: zoom-in;
+  border-radius: min(1.16rem, 1.76vw);
+  box-shadow: 0 26px 52px -14px #10275547, 0 4px 12px #0d235921, 0 0 0 1px #11244626;
+}
+.screens a:focus-visible { outline-color: var(--ink); outline-offset: 6px; }
+.screens img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.screens .editor { display: none; }
+.showcase:has([value="editor"]:checked) .preview { display: none; }
+.showcase:has([value="editor"]:checked) .editor { display: block; }
+figcaption { padding-top: 3.6rem; color: var(--body); font-size: .84rem; }
+fieldset {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto .6rem;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--mist);
+  border-radius: 2rem;
+}
+legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+label {
+  position: relative;
+  gap: .45rem;
+  font-weight: 550;
+  font-size: .95rem;
+  padding: .6rem 1.1rem;
+  min-height: 44px;
+  border-radius: inherit;
+}
+label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+label:hover { color: var(--blue); }
+label:has(:checked) { background: #fff; color: var(--blue); box-shadow: 0 1px 4px #1538712b; }
+label:has(:focus-visible) { outline: 3px solid var(--blue); }
+@supports not selector(:has(*)) {
+  fieldset { display: none; }
+  .screens .editor { display: block; margin-top: 2rem; }
+}
+
+#funciones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.75rem, 4vw, 4rem);
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+article svg { color: var(--blue); width: 2rem; height: 2rem; margin-bottom: .55rem; }
+h2 { line-height: 1.16; font-size: clamp(1.35rem, 2vw, 1.6rem); letter-spacing: -.025em; text-wrap: balance; }
+article p, .install p { color: var(--body); text-wrap: pretty; }
+article p { margin-top: .75rem; }
+.install { background: var(--mist); }
+.install .wrap {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 2rem;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+.install h2 { font-size: clamp(2rem, 3.4vw, 2.75rem); }
+strong { color: var(--ink); font-weight: 600; }
+p + p { margin-top: 1rem; }
+footer { padding-block: 1.25rem; color: var(--body); font-size: .94rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  a, label { transition: color .18s, background-color .18s; }
+}
+
+@media (max-width: 48rem) {
+  #funciones, .install .wrap { grid-template-columns: 1fr; max-width: 35rem; }
+  .install .wrap { gap: 1.25rem; }
+}
+@media (max-width: 36rem) {
+  header { flex-wrap: wrap; justify-content: center; column-gap: .65rem; padding-block: .7rem; }
+  .brand { font-size: 1.16rem; gap: .15rem; }
+  .brand img { width: 36px; height: 36px; }
+  nav { gap: .8rem; }
+  nav a { font-size: .83rem; }
+  h1 { font-size: clamp(2.8rem, 14vw, 4.35rem); }
+  .intro { width: 87%; max-width: 26rem; }
+  .release a { padding-bottom: .3rem; }
+  .release span { display: block; }
+  .release span::before { content: none; }
+  .screens a { width: 94%; }
+  figcaption { padding-top: 2.6rem; }
+  label { padding-inline: .8rem; }
+  footer { flex-direction: column; }
+}
+@media (forced-colors: active) {
+  .download, label:has(:checked) { border: 2px solid ButtonText; }
+}

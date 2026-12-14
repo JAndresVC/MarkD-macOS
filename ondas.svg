@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 780" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#c9e5ff"/>
+      <stop offset="1" stop-color="#f7faff"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1="1" x2=".75" y2=".25">
+      <stop stop-color="#bdeeff"/>
+      <stop offset=".3" stop-color="#64aaff"/>
+      <stop offset=".75" stop-color="#4084fa"/>
+      <stop offset="1" stop-color="#59c7ff"/>
+    </linearGradient>
+    <linearGradient id="cobalt" x1="0" y1=".2" x2=".25" y2="1">
+      <stop stop-color="#36abfb"/>
+      <stop offset=".42" stop-color="#1765ed"/>
+      <stop offset="1" stop-color="#123dcc"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".5" y2=".85">
+      <stop stop-color="#4c87f9"/>
+      <stop offset=".56" stop-color="#aee2ff"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V764H0Z"/>
+  <path fill="#d4edff" d="M0 224C553 306 637 771 1600 154V756H0Z"/>
+  <path fill="url(#silk)" d="M0 306C537 344 712 824 1600 218V775H0Z"/>
+  <path fill="url(#cobalt)" d="M0 334C488 410 616 890 1600 268V763H0Z"/>
+  <path fill="url(#ice)" d="M0 507C390 747 957 431 1600 591V780H0Z"/>
+  <path fill="#fff" d="M0 565C455 787 1029 550 1600 630V780H0Z"/>
+</svg>
