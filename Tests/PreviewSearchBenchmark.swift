@@ -19,5 +19,19 @@ enum PreviewSearchBenchmark {
             }
             print("\(count) matches, \(text.count) characters: median \(String(format: "%.3f", samples.sorted()[2])) ms (5 samples)")
         }
+        let matches = (0..<50000).map { PreviewSearchMatch(id: $0, blockLine: 0, segmentIndex: $0, characterRange: 0..<4) }
+        var times: [Double] = []
+        for _ in 0..<5 {
+            let start = ContinuousClock.now
+            var sum = 0
+            for index in stride(from: 0, to: matches.count, by: 50) {
+                let row = previewRowMatches(in: matches, segmentIndex: index)
+                sum += row[0].id
+            }
+            let elapsed = start.duration(to: .now).components
+            precondition(sum == 24975000)
+            times.append(Double(elapsed.seconds) * 1000 + Double(elapsed.attoseconds) / 1e15)
+        }
+        print("1,000 lookups, 50,000 matches, median of 5 (ms)", times.sorted()[2])
     }
 }

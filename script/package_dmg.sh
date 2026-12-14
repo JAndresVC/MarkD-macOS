@@ -5,7 +5,7 @@ set -euo pipefail
 script_dir=${0:A:h}
 project_dir=${script_dir:h}
 app_name="MarkD"
-version="1.0.1"
+version="1.0.2"
 release_channel="Stable"
 default_output="$project_dir/dist/$app_name-$version-Installer.dmg"
 derived_data="$project_dir/.build/ReleaseDerivedData"

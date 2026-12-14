@@ -2,6 +2,10 @@
 
 MarkD 1.0.1 (build 28) se publicó como versión estable el 2026-12-13. [Instalador en GitHub Releases](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.1) · [Resultados de validación](docs/VALIDATION.md)
 
+## MarkD 1.0.2 (build 29)
+
+La búsqueda emite coincidencias por bloque y por índice de segmento ascendente. Mantener ese orden al filtrar o agrupar. `previewRowMatches` localiza con búsqueda binaria la primera coincidencia de una fila y conserva los identificadores originales. La lista genera los marcadores en cada fila visible. El benchmark y los límites de la medición están en [VALIDATION](docs/VALIDATION.md). El 14 de diciembre pasaron Release, las doce suites y metadatos, firma, notarización, ticket, Gatekeeper, diseño y verificación de Sparkle. Al distribuir, confirmar la descarga pública antes de activar el catálogo y probar el salto desde la build 28 con un documento sintético, Recientes y ajustes.
+
 ## MarkD 1.0.1 (build 28)
 
 Release configura el catálogo HTTPS estable de GitHub Pages y la clave pública de Sparkle. La build 25 se actualiza una vez mediante el instalador DMG. Desde 1.0.1, **MarkD → Buscar actualizaciones…** consulta el catálogo estable. El ensayo local del 12 de diciembre de 2026 actualizó la build 26 a la 27 por HTTPS con una clave de prueba. Tras el reinicio se conservaron el documento, Recientes, Español y Sepia.
@@ -92,7 +96,7 @@ uv pip install --python .build/dmg-tools/bin/python --require-hashes -r script/d
 ./script/package_dmg.sh
 ```
 
-El resultado es `dist/MarkD-1.0.1-Installer.dmg`. El script compila Release, exige SDK 27 o posterior, verifica los metadatos, el icono, la firma y la integridad. Acepta otra ruta de salida libre y rechaza sobrescribir un DMG. Los requisitos de desarrollo del instalador tienen versiones y hashes fijados en `script/dmg/requirements.txt`.
+El resultado es `dist/MarkD-1.0.2-Installer.dmg`. El script compila Release, exige SDK 27 o posterior, verifica los metadatos, el icono, la firma y la integridad. Acepta otra ruta de salida libre y rechaza sobrescribir un DMG. Los requisitos de desarrollo del instalador tienen versiones y hashes fijados en `script/dmg/requirements.txt`.
 
 El layout nativo muestra MarkD y Aplicaciones sobre fondo claro. Su configuración y fondo viven en `script/dmg/`; no cambia preferencias globales de Finder. Después de montar la imagen en solo lectura, comprobarla con:
 

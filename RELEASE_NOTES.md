@@ -1,3 +1,9 @@
+# MarkD 1.0.2 (build 29)
+
+- Vista previa prepara las viñetas y la numeración cuando se muestra cada fila. Al buscar en una lista larga, localiza las coincidencias de cada fila sin recorrer la lista completa.
+- Desde la 1.0.1, abre **MarkD → Buscar actualizaciones…**. Si usas la 1.0, instala el DMG manualmente una vez.
+- Requiere Apple Silicon y macOS 26.4 o posterior.
+
 # MarkD 1.0.1 (build 28)
 
 - La edición estable incorpora el catálogo firmado de actualizaciones. Usa **MarkD → Buscar actualizaciones…** para consultar las próximas versiones.

@@ -11,7 +11,22 @@ enum PreviewSearchTests {
         testAnalysisCacheInvalidation()
         testDerivedCacheIsBoundedAndIndependent()
         testExactSourceAndPreparedBlocks()
-        print("PreviewSearchTests: 8 passed")
+        testDistantRowMatches()
+        print("PreviewSearchTests: 9 passed")
+    }
+
+    private static func testDistantRowMatches() {
+        let rows = [0, 0, 1, 3, 3, 3, 12_345, 12_345]
+        let matches = rows.enumerated().map { id, row in
+            PreviewSearchMatch(id: id, blockLine: 4, segmentIndex: row, characterRange: id..<(id + 1))
+        }
+        for row in [0, 1, 2, 3, 4, 12_345, 12_346] {
+            let actual = previewRowMatches(in: matches, segmentIndex: row)
+            guard actual == matches.filter({ $0.segmentIndex == row }) else {
+                fail("row lookup changed match IDs or order")
+            }
+        }
+        precondition(previewRowMatches(in: [], segmentIndex: 0).isEmpty)
     }
 
     private static func testSearchUsesRenderedTextAndEveryBlockType() {

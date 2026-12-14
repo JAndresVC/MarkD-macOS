@@ -64,6 +64,21 @@ func previewSearchIndex(
     }
 }
 
+// Search emits each block in row order. Skip earlier rows without scanning every match.
+func previewRowMatches(in matches: [PreviewSearchMatch], segmentIndex: Int) -> [PreviewSearchMatch] {
+    var low = matches.startIndex
+    var high = matches.endIndex
+    while low < high {
+        let mid = low + (high - low) / 2
+        if matches[mid].segmentIndex < segmentIndex {
+            low = mid + 1
+        } else {
+            high = mid
+        }
+    }
+    return Array(matches[low...].prefix { $0.segmentIndex == segmentIndex })
+}
+
 func applyingPreviewSearchHighlights(
     to source: AttributedString,
     matches: [PreviewSearchMatch],

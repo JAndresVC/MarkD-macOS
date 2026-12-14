@@ -35,9 +35,9 @@ El autoguardado nativo tiene un intervalo mínimo de un segundo. Tras una interr
 
 Si tienes la 1.0, descarga el DMG una vez y arrastra MarkD a Aplicaciones. Desde la 1.0.1, usa **MarkD → Buscar actualizaciones…** para consultar el [catálogo estable de Sparkle](https://jandresvc.github.io/MarkD-macOS/stable/appcast.xml). La consulta es manual y puedes decidir cuándo instalar. Las versiones piloto usan otro catálogo.
 
-## Próximos pasos
+## Mantenimiento y próximos pasos
 
-- **1.0.2** · Reducir el trabajo al buscar en listas largas y comprobar una actualización desde la 1.0.1 con el catálogo público.
+- **1.0.2** · La búsqueda en listas largas de Vista previa reutiliza los resultados de cada fila y calcula sus marcadores bajo demanda.
 - **1.1 en desarrollo** · Tablas, imágenes locales y tareas interactivas en Vista previa. Probarlas con documentos largos, navegación por teclado y el selector de modos de macOS 27.
 
 ## Requisitos
@@ -45,7 +45,7 @@ Si tienes la 1.0, descarga el DMG una vez y arrastra MarkD a Aplicaciones. Desde
 - Mac con Apple Silicon y macOS 26.4 o posterior para instalar la descarga.
 - Xcode 27 con SDK macOS 27 para compilar el código.
 
-La compilación y las pruebas de la 1.0 se realizaron en macOS 27.3 con Xcode 27.2 sobre Apple Silicon. La ejecución en macOS 26.4 sigue pendiente.
+La compilación y las pruebas de la 1.0.2 se realizaron en macOS 27.3 con Xcode 27.2 sobre Apple Silicon. La ejecución en macOS 26.4 sigue pendiente.
 
 ## Compilar y abrir
 
@@ -110,7 +110,7 @@ uv pip install --python .build/dmg-tools/bin/python --require-hashes -r script/d
 ./script/package_dmg.sh
 ```
 
-Genera `dist/MarkD-1.0.1-Installer.dmg`, con MarkD a la izquierda y Aplicaciones a la derecha. Valida la app y la imagen, y rechaza sobrescribir un archivo existente. Admite otra ruta de salida libre como primer argumento.
+Genera `dist/MarkD-1.0.2-Installer.dmg`, con MarkD a la izquierda y Aplicaciones a la derecha. Valida la app y la imagen, y rechaza sobrescribir un archivo existente. Admite otra ruta de salida libre como primer argumento.
 
 Las herramientas del instalador tienen versiones y hashes fijados y se usan durante el desarrollo. Este comando genera la imagen para pruebas locales. El instalador estable firmado y notarizado se distribuye como adjunto de GitHub Releases.
 

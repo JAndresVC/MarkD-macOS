@@ -398,15 +398,6 @@ struct ListBlockView: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.editorFontSize) private var fontSize
 
-    private var markers: [String] {
-        guard ordered else {
-            return items.map { bulletSymbol(for: $0.indent) }
-        }
-        // The parser resolves sequential numbering per nesting level while
-        // preserving an explicitly authored starting number.
-        return items.map { "\($0.displayNumber ?? 1)." }
-    }
-
     private func bulletSymbol(for indent: Int) -> String {
         switch indent % 3 {
         case 0:  return "•"
@@ -416,21 +407,22 @@ struct ListBlockView: View {
     }
 
     var body: some View {
-        let markers = self.markers
         LazyVStack(alignment: .leading, spacing: 4) {
-            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+            ForEach(items.indices, id: \.self) { index in
+                let item = items[index]
+                let rowMatches = previewRowMatches(in: searchMatches, segmentIndex: index)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(markers[index])
+                    Text(ordered ? "\(item.displayNumber ?? 1)." : bulletSymbol(for: item.indent))
                         .font(.system(size: fontSize))
                         .foregroundStyle(theme.colors.secondaryText)
                         .monospacedDigit()
                         .frame(minWidth: ordered ? 20 : 10, alignment: .trailing)
                     PreviewSearchText(text: applyingPreviewSearchHighlights(
                         to: item.text.applyingMarkdownTheme(theme.colors),
-                        matches: searchMatches.filter { $0.segmentIndex == index },
+                        matches: rowMatches,
                         activeMatchID: activeMatchID,
                         colors: theme.colors
-                    ), matches: searchMatches.filter { $0.segmentIndex == index },
+                    ), matches: rowMatches,
                                       activeMatchID: activeMatchID)
                         .font(.system(size: fontSize))
                         .foregroundStyle(theme.colors.text)

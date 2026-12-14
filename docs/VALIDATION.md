@@ -1,5 +1,13 @@
 # Validación de MarkD
 
+## MarkD 1.0.2 (build 29) · 2026-12-14
+
+La compilación Release arm64, las doce suites y los metadatos terminaron con código 0. La prueba de filas cubre la primera y la última, filas distantes, huecos y varias coincidencias por fila. Las suites de desplazamiento y documentos comprueban la búsqueda y las listas en vistas nativas.
+
+En una lista sintética con 50.000 coincidencias, la mediana de cinco recorridos de 1.000 consultas de fila pasó de 29,60 ms con el filtro a 0,20 ms con búsqueda binaria. Otra ejecución de `script/benchmark_preview_search.sh` dio 0,41 ms. La medición aísla la localización por fila y excluye el análisis del libro, el diseño y el dibujo de la ventana.
+
+La app conserva el identificador, el catálogo, la clave pública y los permisos de la build 28. Apple aceptó el instalador sin incidencias. Se validaron el ticket adjunto, la firma de la app y del DMG, Gatekeeper en ambos, el contenido montado contra el original y el diseño del instalador. Las firmas del catálogo candidato y del DMG pasaron la verificación con la clave pública estable. La instalación a través del catálogo público se comprueba después del despliegue.
+
 ## MarkD 1.0.1 (build 28) · 2026-12-13 y 14
 
 Pasaron doce suites y metadatos. El DMG firmado con Developer ID y notarizado pasó validación del ticket y Gatekeeper. El catálogo público y el instalador descargado coincidieron con los archivos verificados y pasaron la comprobación de firmas de Sparkle. La app instalada guardó el documento sintético y recuperó el cambio desde Recientes tras reiniciar. Buscar actualizaciones indicó que la 1.0.1 era la versión más reciente.
