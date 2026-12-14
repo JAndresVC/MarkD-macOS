@@ -4,16 +4,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>MarkD</title>
         <item>
-            <title>1.0.1</title>
-            <pubDate>Sun, 13 Dec 2026 00:42:29 -0600</pubDate>
-            <sparkle:version>28</sparkle:version>
-            <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+            <title>1.0.2</title>
+            <pubDate>Mon, 14 Dec 2026 00:49:24 -0600</pubDate>
+            <sparkle:version>29</sparkle:version>
+            <sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.0.1/MarkD-1.0.1-build28-Notarized.dmg" length="4210208" type="application/octet-stream" sparkle:edSignature="vBjAsYigyzGzeT8yTqbcm0N+TpOWnEALYfDf0Q6ow7A3AQ72utKQTCTID6SZrJhRaawaVaOSSCH5AjeWCOO5BQ=="></enclosure>
+            <enclosure url="https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.0.2/MarkD-1.0.2-build29-Notarized.dmg" length="4210255" type="application/octet-stream" sparkle:edSignature="/xzQ/rbRWyFXr734SiA7837pNMq5Z/KdI3e7d9//pieYh8zj5ANAItwMumde9UtUiXbSd2DXb5xiX3e8x/VsCg=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: MdQn2YoJdva4eBQDb+doMsrVU7ej1SSAUKuQQ/nCvtI1Fglc0kN8TqcwabGawkmW7LqOv9504CW8F78oNaqABg==
+edSignature: xKqOc7/qQsTdF0gQGRewbKZpKgkDzsesbVvKXUoxOE/D9MkiF4KarQ80Woq6NwLiCtJ1Iq6jPbNwIULKEPvfAA==
 length: 1137
 -->
