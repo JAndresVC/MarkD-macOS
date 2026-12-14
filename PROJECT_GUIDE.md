@@ -1,6 +1,6 @@
 # MarkD: guía del proyecto
 
-MarkD 1.0 (build 25) se publicó como versión estable el 2026-12-07. [Instalador en GitHub Releases](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.0) · [Resultados de validación](docs/VALIDATION.md)
+MarkD 1.0.1 (build 28) se publicó como versión estable el 2026-12-13. [Instalador en GitHub Releases](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.1) · [Resultados de validación](docs/VALIDATION.md)
 
 ## MarkD 1.0.1 (build 28)
 
@@ -130,7 +130,9 @@ Cada entrega que modifique la app o corrija errores debe incrementar beta/build 
 | Beta 20 | Borradores recuperables de archivos existentes y documentos sin nombre |
 | RC3 y 1.0 local | Guardado inmediato desde Recientes de Bienvenida, también tras reiniciar |
 | Instalador público 1.0 | DMG notarizado publicado. Gatekeeper lo aceptó y se comprobó apertura, guardado y reapertura en una segunda Mac |
-| Actualizaciones futuras | Configurar un canal estable firmado y probar la actualización a una segunda build con documentos, ajustes y Recientes |
+| 1.0.1 · 13 dic 2026 | Catálogo estable firmado y consulta desde la build 28 instalada. El 14 de diciembre se alineó main con la etiqueta y se actualizó la descripción del repositorio. |
+| 1.0.2 | Optimizar las listas largas y validar el primer salto público desde la build 28, incluidos documentos, ajustes y Recientes |
+| 1.1 local | Probar tablas, imágenes locales y tareas con teclado, accesibilidad, documentos extensos y macOS 27. Mantener separado el piloto. |
 
 Antes de ofrecer una actualización del piloto a la edición estable, comprobar la transición entre firmas, incluidos documentos y Recientes.
 

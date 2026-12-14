@@ -33,7 +33,12 @@ El editor y la Vista previa usan componentes nativos. Las listas grandes se mues
 
 El autoguardado nativo tiene un intervalo mínimo de un segundo. Tras una interrupción, MarkD ofrece los borradores disponibles. También se pueden consultar en **Archivo → Recuperar borradores…**. **Abrir copia** crea un documento nuevo y conserva el original.
 
-La 1.0 estable se instala manualmente desde GitHub Releases. El canal estable de **MarkD → Buscar actualizaciones…** está pendiente de configuración y pruebas.
+Si tienes la 1.0, descarga el DMG una vez y arrastra MarkD a Aplicaciones. Desde la 1.0.1, usa **MarkD → Buscar actualizaciones…** para consultar el [catálogo estable de Sparkle](https://jandresvc.github.io/MarkD-macOS/stable/appcast.xml). La consulta es manual y puedes decidir cuándo instalar. Las versiones piloto usan otro catálogo.
+
+## Próximos pasos
+
+- **1.0.2** · Reducir el trabajo al buscar en listas largas y comprobar una actualización desde la 1.0.1 con el catálogo público.
+- **1.1 en desarrollo** · Tablas, imágenes locales y tareas interactivas en Vista previa. Probarlas con documentos largos, navegación por teclado y el selector de modos de macOS 27.
 
 ## Requisitos
 
@@ -105,7 +110,7 @@ uv pip install --python .build/dmg-tools/bin/python --require-hashes -r script/d
 ./script/package_dmg.sh
 ```
 
-Genera `dist/MarkD-1.0-Installer.dmg`, con MarkD a la izquierda y Aplicaciones a la derecha. Valida la app y la imagen, y rechaza sobrescribir un archivo existente. Admite otra ruta de salida libre como primer argumento.
+Genera `dist/MarkD-1.0.1-Installer.dmg`, con MarkD a la izquierda y Aplicaciones a la derecha. Valida la app y la imagen, y rechaza sobrescribir un archivo existente. Admite otra ruta de salida libre como primer argumento.
 
 Las herramientas del instalador tienen versiones y hashes fijados y se usan durante el desarrollo. Este comando genera la imagen para pruebas locales. El instalador estable firmado y notarizado se distribuye como adjunto de GitHub Releases.
 

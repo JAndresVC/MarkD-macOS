@@ -1,5 +1,11 @@
 # Validación de MarkD
 
+## MarkD 1.0.1 (build 28) · 2026-12-13 y 14
+
+Pasaron doce suites y metadatos. El DMG firmado con Developer ID y notarizado pasó validación del ticket y Gatekeeper. El catálogo público y el instalador descargado coincidieron con los archivos verificados y pasaron la comprobación de firmas de Sparkle. La app instalada guardó el documento sintético y recuperó el cambio desde Recientes tras reiniciar. Buscar actualizaciones indicó que la 1.0.1 era la versión más reciente.
+
+El ensayo 26 → 27 fue local, con otro catálogo y otra clave. La consulta de la 28 no prueba todavía la instalación de una actualización pública. La comprobación de la etiqueta antes de alinear la rama principal el 14 de diciembre terminó con código 0 en Gitleaks, TruffleHog y Semgrep. Semgrep analizó 87 archivos y omitió una imagen grande. La cobertura de Swift y shell es genérica.
+
 ## Distribución pública de MarkD 1.0 (build 25) · 2026-12-07
 
 El DMG estable se firmó con Developer ID Application. Apple aceptó la notarización sin advertencias y la validación del ticket adjunto y de Gatekeeper pasó. El archivo descargado desde GitHub coincidió byte por byte con el DMG local verificado. [Publicación y SHA-256](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.0)
