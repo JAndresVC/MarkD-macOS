@@ -1,10 +1,12 @@
 # MarkD: guía del proyecto
 
-MarkD 1.0.1 (build 28) se publicó como versión estable el 2026-12-13. [Instalador en GitHub Releases](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.1) · [Resultados de validación](docs/VALIDATION.md)
+MarkD 1.0.2 (build 29) se publicó como versión estable el 2026-12-14. [Sitio web](https://jandresvc.github.io/MarkD-macOS/) · [Instalador en GitHub Releases](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.2) · [Resultados de validación](docs/VALIDATION.md)
 
 ## MarkD 1.0.2 (build 29)
 
-La búsqueda emite coincidencias por bloque y por índice de segmento ascendente. Mantener ese orden al filtrar o agrupar. `previewRowMatches` localiza con búsqueda binaria la primera coincidencia de una fila y conserva los identificadores originales. La lista genera los marcadores en cada fila visible. El benchmark y los límites de la medición están en [VALIDATION](docs/VALIDATION.md). El 14 de diciembre pasaron Release, las doce suites y metadatos, firma, notarización, ticket, Gatekeeper, diseño y verificación de Sparkle. Al distribuir, confirmar la descarga pública antes de activar el catálogo y probar el salto desde la build 28 con un documento sintético, Recientes y ajustes.
+La búsqueda emite coincidencias por bloque y por índice de segmento ascendente. Mantener ese orden al filtrar o agrupar. `previewRowMatches` localiza con búsqueda binaria la primera coincidencia de una fila y conserva los identificadores originales. La lista genera los marcadores en cada fila visible. El benchmark y los límites de la medición están en [VALIDATION](docs/VALIDATION.md). El 14 de diciembre pasaron Release, las doce suites y metadatos, firma, notarización, ticket, Gatekeeper, diseño y verificación de Sparkle. La etiqueta `v1.0.2` apunta a `d38bda3`. Se cotejó el DMG descargado desde GitHub antes de desplegar la página y el [catálogo estable](https://jandresvc.github.io/MarkD-macOS/stable/appcast.xml). El piloto sigue separado.
+
+La actualización pública desde la build 28 se completó en una Mac con Apple Silicon y macOS 27.3. Sparkle instaló la build 29 y reinició MarkD en Bienvenida. Se verificaron el documento sintético desde Recientes, sus bytes, el idioma, el tema, otro guardado y una segunda consulta sin actualizaciones. Para la próxima entrega, repetir ese recorrido desde la 29 y conservar el catálogo del piloto. Pendientes la ejecución en macOS 26.4 y la validación hablada de VoiceOver.
 
 ## MarkD 1.0.1 (build 28)
 

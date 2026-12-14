@@ -6,13 +6,19 @@ La compilación Release arm64, las doce suites y los metadatos terminaron con c�
 
 En una lista sintética con 50.000 coincidencias, la mediana de cinco recorridos de 1.000 consultas de fila pasó de 29,60 ms con el filtro a 0,20 ms con búsqueda binaria. Otra ejecución de `script/benchmark_preview_search.sh` dio 0,41 ms. La medición aísla la localización por fila y excluye el análisis del libro, el diseño y el dibujo de la ventana.
 
-La app conserva el identificador, el catálogo, la clave pública y los permisos de la build 28. Apple aceptó el instalador sin incidencias. Se validaron el ticket adjunto, la firma de la app y del DMG, Gatekeeper en ambos, el contenido montado contra el original y el diseño del instalador. Las firmas del catálogo candidato y del DMG pasaron la verificación con la clave pública estable. La instalación a través del catálogo público se comprueba después del despliegue.
+La app conserva el identificador, el catálogo, la clave pública y los permisos de la build 28. Apple aceptó el instalador sin incidencias. Se validaron el ticket adjunto, la firma de la app y del DMG, Gatekeeper en ambos, el contenido montado contra el original y el diseño del instalador. La descarga pública del [DMG de 1.0.2](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.2) coincidió byte por byte con el original de 4.210.255 bytes. La [web](https://jandresvc.github.io/MarkD-macOS/) y el [catálogo estable](https://jandresvc.github.io/MarkD-macOS/stable/appcast.xml) apuntan al mismo archivo. Se comprobaron ambas firmas de Sparkle con la clave pública estable. El catálogo piloto conservó su contenido.
+
+### Actualización desde 1.0.1 a 1.0.2
+
+En una Mac con Apple Silicon y macOS 27.3 se guardó un documento sintético con ⌘S en la build 28 y se verificó su presencia en Recientes. **MarkD → Buscar actualizaciones…** ofreció la versión 1.0.2. Sparkle descargó la actualización pública y, al elegir instalar y reiniciar, Bienvenida mostró 1.0.2.
+
+La aplicación instalada coincidió con la copia del DMG y pasó la verificación de firma y Gatekeeper. Se conservaron el idioma y el tema. Al abrir el archivo desde Recientes, los 274 bytes originales coincidieron con la copia guardada en la 28. Tras editar y guardar en la 29, se reabrió desde Recientes y se cotejaron los 328 bytes esperados. Otra consulta indicó que la 1.0.2 era la más reciente. Esta prueba cubre una Mac y la reapertura manual del documento.
 
 ## MarkD 1.0.1 (build 28) · 2026-12-13 y 14
 
 Pasaron doce suites y metadatos. El DMG firmado con Developer ID y notarizado pasó validación del ticket y Gatekeeper. El catálogo público y el instalador descargado coincidieron con los archivos verificados y pasaron la comprobación de firmas de Sparkle. La app instalada guardó el documento sintético y recuperó el cambio desde Recientes tras reiniciar. Buscar actualizaciones indicó que la 1.0.1 era la versión más reciente.
 
-El ensayo 26 → 27 fue local, con otro catálogo y otra clave. La consulta de la 28 no prueba todavía la instalación de una actualización pública. La comprobación de la etiqueta antes de alinear la rama principal el 14 de diciembre terminó con código 0 en Gitleaks, TruffleHog y Semgrep. Semgrep analizó 87 archivos y omitió una imagen grande. La cobertura de Swift y shell es genérica.
+El ensayo 26 → 27 fue local, con otro catálogo y otra clave. Esa comprobación de la 28 solo cubrió la consulta. La instalación se verificó al publicar la 29. La comprobación de la etiqueta antes de alinear la rama principal el 14 de diciembre terminó con código 0 en Gitleaks, TruffleHog y Semgrep. Semgrep analizó 87 archivos y omitió una imagen grande. La cobertura de Swift y shell es genérica.
 
 ## Distribución pública de MarkD 1.0 (build 25) · 2026-12-07
 

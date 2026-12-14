@@ -2,9 +2,9 @@
 
 Un espacio para tus palabras. MarkD es un lector y editor Markdown nativo para macOS, construido con SwiftUI y AppKit.
 
-**[Descargar MarkD 1.0.1 para Apple Silicon](https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.0.1/MarkD-1.0.1-build28-Notarized.dmg)**
+**[Descargar MarkD 1.0.2 para Apple Silicon](https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.0.2/MarkD-1.0.2-build29-Notarized.dmg)** · [Sitio web de MarkD](https://jandresvc.github.io/MarkD-macOS/)
 
-Abre el DMG y arrastra MarkD a Aplicaciones. El instalador estable de la build 28 está firmado con Developer ID y notarizado por Apple. [Notas de la versión y SHA-256](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.1)
+Abre el DMG y arrastra MarkD a Aplicaciones. El instalador estable de la build 29 está firmado con Developer ID y notarizado por Apple. [Notas de la versión y SHA-256](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.2)
 
 ![Markdown con formato en Vista previa](docs/screenshots/preview.jpg)
 
@@ -33,11 +33,11 @@ El editor y la Vista previa usan componentes nativos. Las listas grandes se mues
 
 El autoguardado nativo tiene un intervalo mínimo de un segundo. Tras una interrupción, MarkD ofrece los borradores disponibles. También se pueden consultar en **Archivo → Recuperar borradores…**. **Abrir copia** crea un documento nuevo y conserva el original.
 
-Si tienes la 1.0, descarga el DMG una vez y arrastra MarkD a Aplicaciones. Desde la 1.0.1, usa **MarkD → Buscar actualizaciones…** para consultar el [catálogo estable de Sparkle](https://jandresvc.github.io/MarkD-macOS/stable/appcast.xml). La consulta es manual y puedes decidir cuándo instalar. Las versiones piloto usan otro catálogo.
+Si tienes la 1.0, descarga el DMG una vez y arrastra MarkD a Aplicaciones. Desde la 1.0.1, usa **MarkD → Buscar actualizaciones…** para consultar el [catálogo estable de Sparkle](https://jandresvc.github.io/MarkD-macOS/stable/appcast.xml). La consulta es manual. Si tienes la 1.0.1, elige instalar la actualización y reiniciar MarkD. Tus documentos siguen disponibles en Recientes. Las versiones piloto usan otro catálogo.
 
 ## Mantenimiento y próximos pasos
 
-- **1.0.2** · La búsqueda en listas largas de Vista previa reutiliza los resultados de cada fila y calcula sus marcadores bajo demanda.
+- **1.0.2 estable** · La búsqueda en listas largas de Vista previa reutiliza los resultados de cada fila y calcula sus marcadores bajo demanda.
 - **1.1 en desarrollo** · Tablas, imágenes locales y tareas interactivas en Vista previa. Probarlas con documentos largos, navegación por teclado y el selector de modos de macOS 27.
 
 ## Requisitos
