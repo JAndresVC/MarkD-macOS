@@ -4,6 +4,7 @@ import AppKit
 @MainActor
 final class SearchSelection: ObservableObject {
     @Published var activeID: Int? = nil
+    @Published var revealRequest = 0
 }
 
 private struct SearchFixture: View {
@@ -25,6 +26,7 @@ private struct SearchFixture: View {
     private var content: some View {
         PreviewSearchText(text: AttributedString(text), matches: matches,
                           activeMatchID: selection.activeID)
+            .environment(\.previewSearchRevealRequest, selection.revealRequest)
             .font(.system(size: 14, design: .monospaced))
             .textSelection(.enabled)
     }
@@ -43,7 +45,9 @@ enum PreviewSearchScrollTests {
                horizontal: false, axis: "wrapped")
         verify(text: "👩🏽 " + String(repeating: "wrapped café ", count: 200) + " 👩🏽 " + String(repeating: "wrapped ", count: 200) + " 👩🏽",
                horizontal: false, axis: "partial emoji", query: "👩")
-        print("PreviewSearchScrollTests: 4 passed")
+        verifyRepeatedReveal(horizontal: false)
+        verifyRepeatedReveal(horizontal: true)
+        print("PreviewSearchScrollTests: 6 passed")
     }
 
     private static func verify(text: String, horizontal: Bool, axis: String, query: String = "TARGET") {
@@ -66,6 +70,48 @@ enum PreviewSearchScrollTests {
               positions[2] > positions[1] + 100,
               positions[3] < 50 else {
             fputs("FAIL: \(axis) matches did not scroll independently and wrap: \(positions)\n", stderr)
+            exit(1)
+        }
+    }
+
+    private static func verifyRepeatedReveal(horizontal: Bool) {
+        let axis = horizontal ? "horizontal" : "vertical"
+        let filler = horizontal ? "wide " : "line filler\n"
+        let text = String(repeating: filler, count: 180) + "TARGET"
+        let blocks = [MarkdownBlock(lineNumber: 0, content: .paragraph(AttributedString(text)))]
+        let matches = previewSearchMatches(in: blocks, query: "TARGET")
+        let selection = SearchSelection()
+        let host = NSHostingView(rootView: SearchFixture(selection: selection, text: text, matches: matches,
+                                                        horizontal: horizontal))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 240),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = host
+        settle(host)
+        guard let match = matches.first, matches.count == 1 else {
+            fputs("FAIL: \(axis) repeated-reveal fixture needs exactly one match\n", stderr)
+            exit(1)
+        }
+        selection.activeID = match.id
+        settle(host)
+        func offset(_ scroll: NSScrollView) -> CGFloat {
+            horizontal ? scroll.contentView.bounds.minX : scroll.contentView.bounds.minY
+        }
+        guard let scroll = descendants(in: host).compactMap({ $0 as? NSScrollView })
+            .max(by: { offset($0) < offset($1) }), offset(scroll) > 100 else {
+            fputs("FAIL: \(axis) could not reveal the single match\n", stderr)
+            exit(1)
+        }
+        scroll.contentView.scroll(to: .zero)
+        scroll.reflectScrolledClipView(scroll.contentView)
+        settle(host)
+        guard offset(scroll) < 10 else {
+            fputs("FAIL: \(axis) could not scroll away from the match\n", stderr)
+            exit(1)
+        }
+        selection.revealRequest += 1
+        settle(host)
+        guard offset(scroll) > 100 else {
+            fputs("FAIL: \(axis) repeat command did not reveal the same match\n", stderr)
             exit(1)
         }
     }

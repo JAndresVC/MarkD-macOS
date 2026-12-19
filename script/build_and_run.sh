@@ -3,7 +3,7 @@ set -euo pipefail
 
 MODE="${1:-run}"
 APP_NAME="MarkD"
-BUNDLE_ID="com.Andres.MarkD"
+BUNDLE_ID="com.Andres.MarkD.Preview"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT="$ROOT_DIR/MarkD.xcodeproj"
@@ -12,8 +12,12 @@ APP_BUNDLE="$DERIVED_DATA/Build/Products/Debug/$APP_NAME.app"
 APP_BINARY="$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
+beta_is_running() {
+    /usr/bin/lsappinfo find bundleID="$BUNDLE_ID" 2>/dev/null | /usr/bin/grep -q 'ASN:'
+}
+
 stop_running_app() {
-    if ! /usr/bin/pgrep -x "$APP_NAME" >/dev/null 2>&1; then
+    if ! beta_is_running; then
         return
     fi
 
@@ -22,7 +26,7 @@ stop_running_app() {
     /usr/bin/osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
 
     for _ in {1..50}; do
-        if ! /usr/bin/pgrep -x "$APP_NAME" >/dev/null 2>&1; then
+        if ! beta_is_running; then
             return
         fi
         /bin/sleep 0.1
@@ -77,7 +81,7 @@ case "$MODE" in
         build_app
         launch_app
         for _ in {1..50}; do
-            if /usr/bin/pgrep -x "$APP_NAME" >/dev/null 2>&1; then
+            if beta_is_running; then
                 echo "MarkD se compiló y abrió correctamente."
                 exit 0
             fi

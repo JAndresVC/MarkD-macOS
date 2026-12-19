@@ -5,7 +5,7 @@ set -euo pipefail
 script_dir=${0:A:h}
 project_dir=${script_dir:h}
 app_name="MarkD"
-version="1.0.2"
+version="1.1"
 release_channel="Stable"
 default_output="$project_dir/dist/$app_name-$version-Installer.dmg"
 derived_data="$project_dir/.build/ReleaseDerivedData"
@@ -144,6 +144,23 @@ if [[ -n "$signing_identity" ]]; then
     /usr/bin/codesign --verify --deep --strict "$staged_app"
     app_path="$staged_app"
 fi
+
+# Hardened Runtime can reject an ad-hoc bundle even if codesign --verify passes.
+team_for() {
+    /usr/bin/codesign -dv "$1" 2>&1 | /usr/bin/awk -F= '/^TeamIdentifier=/ {print $2}'
+}
+team=$(team_for "$app_path")
+framework="$app_path/Contents/Frameworks/Sparkle.framework"
+if [[ -z "$team" || "$team" == "not set" ]]; then
+    print -u2 "Firma la app y Sparkle con la misma identidad antes de empaquetar."
+    exit 1
+fi
+for component in "$framework" "$framework"/Versions/B/{XPCServices/*.xpc,Autoupdate,Updater.app}; do
+    if [[ $(team_for "$component") != "$team" ]]; then
+        print -u2 "Firma incompatible en ${component:t}."
+        exit 1
+    fi
+done
 
 /bin/mkdir -p "${output_path:h}"
 

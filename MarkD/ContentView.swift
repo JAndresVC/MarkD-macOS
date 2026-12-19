@@ -91,14 +91,16 @@ struct ContentView: View {
     @ObservedObject var recovery: RecoveryStore
     @State private var recoveryID: UUID
     @State private var viewMode: ViewMode = .edit
+    @State private var previewCache = PreviewDocumentCache()
     @State private var editorFindController = EditorFindController()
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
     @State private var scrollToHeadingLine: Int? = nil
-    @State private var availableWidth: CGFloat = 900
+    @State private var usesCompactMenu = false
     @AppStorage("editorFontSize") private var storedFontSize: Double = 14
     @AppStorage("appLanguage") private var storedLanguage: String = AppLanguage.system.rawValue
     @Environment(\.appTheme) private var theme
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.undoManager) private var documentUndoManager
 
     private var strings: L10n {
         AppLanguage.from(stored: storedLanguage).strings
@@ -151,7 +153,13 @@ struct ContentView: View {
                 case .edit, .raw:
                     EmptyView()
                 case .preview:
-                    MarkdownPreviewView(markdown: document.text, scrollToLine: $scrollToHeadingLine)
+                    MarkdownPreviewView(markdown: document.text, scrollToLine: $scrollToHeadingLine,
+                                        documentURL: fileURL, toggleTask: { source, task in
+                        guard viewMode == .preview, source.utf8.elementsEqual(document.text.utf8) else { return nil }
+                        return editorFindController.togglePreviewTask(in: source, line: task.line,
+                                                                      column: task.column, checked: task.checked,
+                                                                      documentUndoManager: documentUndoManager)
+                    }, documentCache: previewCache)
                 }
             }
             .toolbar {
@@ -159,7 +167,7 @@ struct ContentView: View {
                     ModeToolbarControl(
                         selection: $viewMode,
                         strings: strings,
-                        isCompact: availableWidth < 780
+                        isCompact: usesCompactMenu
                     )
                 }
             }
@@ -192,10 +200,10 @@ struct ContentView: View {
         // Reserve room for the sidebar, a readable document, and the labelled
         // mode menu instead of letting AppKit move it into toolbar overflow.
         .frame(minWidth: 560, minHeight: 360)
-        .onGeometryChange(for: CGFloat.self) { geometry in
-            geometry.size.width
-        } action: { width in
-            availableWidth = width
+        .onGeometryChange(for: Bool.self) { geometry in
+            geometry.size.width < 780
+        } action: { compact in
+            usesCompactMenu = compact
         }
         .onChange(of: viewMode) { _, _ in
             // Clear any pending scroll target when switching modes

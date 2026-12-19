@@ -24,6 +24,10 @@ enum LocalizationTests {
                 failures.append("\(localization.language) welcome document does not use MarkD")
             }
 
+            if !document.contains("- [ ] ") || !document.contains("| :--- | ---: |") ||
+                !document.contains("![MarkD](markd.png)") || localization.strings.taskLabel.isEmpty {
+                failures.append("Missing preview examples or accessible task name")
+            }
             let fullRange = NSRange(document.startIndex..<document.endIndex, in: document)
             if formerNamePattern.firstMatch(in: document, range: fullRange) != nil {
                 failures.append("\(localization.language) welcome document still uses the former product name")

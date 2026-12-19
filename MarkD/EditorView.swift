@@ -5,6 +5,7 @@ import AppKit
 @MainActor
 final class EditorFindController {
     private weak var textView: NSTextView?
+    private weak var taskUndoManager: UndoManager?
     private var isVisible = false
 
     func attach(_ textView: NSTextView, isVisible: Bool) {
@@ -14,8 +15,70 @@ final class EditorFindController {
 
     func detach(_ textView: NSTextView) {
         guard self.textView === textView else { return }
+        discardTaskHistory()
         self.textView = nil
         isVisible = false
+    }
+
+    // The scene may register marker edits outside NSTextView's undo manager.
+    func discardTaskHistory() {
+        taskUndoManager?.removeAllActions(withTarget: self)
+        taskUndoManager = nil
+    }
+
+    // Use the live editor's undo manager and delegate (including recovery).
+    // Replacing the entire binding would look like an external file reload.
+    func togglePreviewTask(in source: String, line: Int, column: Int, checked: Bool,
+                           documentUndoManager: UndoManager? = nil) -> String? {
+        guard !isVisible, let textView, !textView.isEditable,
+              let manager = documentUndoManager ?? textView.undoManager,
+              let window = textView.window, window.isKeyWindow, window.attachedSheet == nil,
+              textView.string.utf8.elementsEqual(source.utf8),
+              let row = editorSourceLineRange(in: source, lineIndex: line),
+              column > 0, column < row.length - 1 else { return nil }
+        let target = NSRange(location: row.location + column, length: 1)
+        let marker = (source as NSString).substring(with: NSRange(location: target.location - 1, length: 3))
+        guard checked ? (marker == "[x]" || marker == "[X]") : marker == "[ ]" else { return nil }
+
+        return replaceMarker(in: textView, at: target, expected: marker, with: checked ? " " : "x", manager: manager)
+    }
+
+    // A preview click has no active text input. Register explicitly with the
+    // document scene, leaving AppKit to route Undo/Redo to the focused field.
+    private func replaceMarker(in view: NSTextView, at range: NSRange, expected: String,
+                               with replacement: String, manager: UndoManager) -> String? {
+        guard view === textView, let storage = view.textStorage, range.location + 1 < storage.length,
+              (view.string as NSString).substring(with: NSRange(location: range.location - 1, length: 3)) == expected
+        else { return nil }
+        let selection = view.selectedRanges
+        let wasEditable = view.isEditable
+        view.isEditable = true
+        view.breakUndoCoalescing()
+        let nativeManager = view.undoManager
+        nativeManager?.disableUndoRegistration()
+        let allowed = view.shouldChangeText(in: range, replacementString: replacement)
+        if allowed { storage.replaceCharacters(in: range, with: replacement) }
+        nativeManager?.enableUndoRegistration()
+        guard allowed else {
+            view.isEditable = wasEditable
+            return nil
+        }
+
+        let previous = String(expected.dropFirst().prefix(1))
+        if taskUndoManager !== manager {
+            discardTaskHistory()
+            taskUndoManager = manager
+        }
+        manager.registerUndo(withTarget: self) { [weak view, weak manager] controller in
+            guard let manager, let view else { return }
+            _ = controller.replaceMarker(in: view, at: range, expected: "[\(replacement)]",
+                                         with: previous, manager: manager)
+        }
+        view.didChangeText()
+        view.isEditable = wasEditable
+        view.breakUndoCoalescing()
+        view.selectedRanges = selection
+        return view.string
     }
 
     func perform(_ action: NSTextFinder.Action) {
@@ -155,6 +218,10 @@ private struct TextEditorRepresentable: NSViewRepresentable {
         _ = context.coordinator.styleCache.needsApplying(styleKey)
 
         context.coordinator.textView = textView
+        if let storage = textView.textStorage {
+            NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.storageEdited(_:)),
+                                                   name: NSTextStorage.didProcessEditingNotification, object: storage)
+        }
         context.coordinator.findController = findController
         findController?.attach(textView, isVisible: isVisible)
         return scrollView
@@ -206,6 +273,7 @@ private struct TextEditorRepresentable: NSViewRepresentable {
             // string setter does not invalidate them; undoing one after reload
             // can reintroduce stale text or apply a range to a shorter document.
             textView.breakUndoCoalescing()
+            findController?.discardTaskHistory()
             textView.undoManager?.removeAllActions()
             textView.string = text
             let maxLen = (text as NSString).length
@@ -228,6 +296,8 @@ private struct TextEditorRepresentable: NSViewRepresentable {
     static func dismantleNSView(_ scrollView: NSScrollView, coordinator: Coordinator) {
         if let textView = scrollView.documentView as? NSTextView {
             coordinator.findController?.detach(textView)
+            NotificationCenter.default.removeObserver(coordinator, name: NSTextStorage.didProcessEditingNotification,
+                                                      object: textView.textStorage)
         }
     }
 
@@ -266,11 +336,25 @@ private struct TextEditorRepresentable: NSViewRepresentable {
             self.text = text
         }
 
+        // Undo/Redo across preview and edit modes can change native storage
+        // without textDidChange. Keep the document and draft in sync then too.
+        @MainActor @objc func storageEdited(_ notification: Notification) {
+            guard let textView, let manager = textView.undoManager,
+                  manager.isUndoing || manager.isRedoing,
+                  let storage = notification.object as? NSTextStorage,
+                  storage.editedMask.contains(.editedCharacters) else { return }
+            syncText(textView)
+        }
+
         func textDidChange(_ notification: Notification) {
+            guard let tv = notification.object as? NSTextView else { return }
+            syncText(tv)
+        }
+
+        @MainActor private func syncText(_ tv: NSTextView) {
             // Swift String equality treats composed/decomposed Unicode as equal.
             // An editor must preserve the exact source that will be saved.
-            guard let tv = notification.object as? NSTextView,
-                  !tv.string.utf8.elementsEqual(text.wrappedValue.utf8) else { return }
+            guard !tv.string.utf8.elementsEqual(text.wrappedValue.utf8) else { return }
             text.wrappedValue = tv.string
         }
     }

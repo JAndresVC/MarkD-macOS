@@ -1,10 +1,20 @@
 import SwiftUI
 
-struct PreviewSearchMatch: Identifiable, Equatable {
+struct PreviewSearchMatch: Identifiable, Equatable, Sendable {
     let id: Int
     let blockLine: Int
     let segmentIndex: Int
     let characterRange: Range<Int>
+
+    // Only lists and tables expose nested row IDs. Looking for a nonexistent
+    // ID forces SwiftUI to walk the lazy stack, including distant chapters.
+    func rowSegment(in content: BlockContent) -> Int? {
+        switch content {
+        case .bulletList, .orderedList: return segmentIndex
+        case .table(let table): return segmentIndex - segmentIndex % table.alignments.count
+        default: return nil
+        }
+    }
 }
 
 enum PreviewSearchDirection {
@@ -30,12 +40,25 @@ extension FocusedValues {
     }
 }
 
+struct PreviewSearchResults: Sendable {
+    let matches: [PreviewSearchMatch]
+    let matchesByBlock: [Int: [PreviewSearchMatch]]
+
+    init(blocks: [MarkdownBlock], query: String, locale: Locale = .current) {
+        let matches = previewSearchMatches(in: blocks, query: query, locale: locale)
+        self.matches = matches
+        matchesByBlock = Task.isCancelled ? [:] : Dictionary(grouping: matches, by: \.blockLine)
+    }
+}
+
 func previewSearchMatches(in blocks: [MarkdownBlock], query: String, locale: Locale = .current) -> [PreviewSearchMatch] {
     guard !query.isEmpty else { return [] }
 
     var matches: [PreviewSearchMatch] = []
     for block in blocks {
-        for (segmentIndex, text) in previewSearchSegments(for: block).enumerated() {
+        guard !Task.isCancelled else { return [] }
+        func search(_ text: String, segmentIndex: Int) {
+            guard !Task.isCancelled else { return }
             for range in previewSearchRanges(in: text, query: query, locale: locale) {
                 matches.append(PreviewSearchMatch(
                     id: matches.count,
@@ -44,6 +67,27 @@ func previewSearchMatches(in blocks: [MarkdownBlock], query: String, locale: Loc
                     characterRange: range
                 ))
             }
+        }
+
+        switch block.content {
+        case .heading(_, let text), .paragraph(let text), .blockquote(let text):
+            search(String(text.characters), segmentIndex: 0)
+        case .code(let code, _):
+            search(code, segmentIndex: 0)
+        case .image(let alt, _):
+            search(alt, segmentIndex: 0)
+        case .bulletList(let items), .orderedList(let items):
+            for (index, item) in items.enumerated() {
+                search(String(item.text.characters), segmentIndex: index)
+            }
+        case .table(let table):
+            for (row, cells) in table.rows.enumerated() {
+                for (column, text) in cells.enumerated() {
+                    search(String(text.characters), segmentIndex: row * table.alignments.count + column)
+                }
+            }
+        case .divider:
+            break
         }
     }
     return matches
@@ -110,19 +154,6 @@ func applyingPreviewSearchHighlights(
     return result
 }
 
-private func previewSearchSegments(for block: MarkdownBlock) -> [String] {
-    switch block.content {
-    case .heading(_, let text), .paragraph(let text), .blockquote(let text):
-        return [String(text.characters)]
-    case .code(let code, _):
-        return [code]
-    case .bulletList(let items), .orderedList(let items):
-        return items.map { String($0.text.characters) }
-    case .divider:
-        return []
-    }
-}
-
 private func previewSearchRanges(in text: String, query: String, locale: Locale) -> [Range<Int>] {
     var ranges: [Range<Int>] = []
     var searchStart = text.startIndex
@@ -130,7 +161,7 @@ private func previewSearchRanges(in text: String, query: String, locale: Locale)
     var characterOffset = 0
     let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive, .widthInsensitive]
 
-    while searchStart < text.endIndex,
+    while !Task.isCancelled, searchStart < text.endIndex,
           let match = text.range(
               of: query,
               options: options,

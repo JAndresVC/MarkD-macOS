@@ -8,11 +8,60 @@ enum PreviewSearchTests {
         testSearchUsesNonOverlappingMatches()
         testSelectionNavigationWraps()
         testPartialGraphemesHaveVisibleRanges()
-        testAnalysisCacheInvalidation()
+        testSearchResultGrouping()
         testDerivedCacheIsBoundedAndIndependent()
-        testExactSourceAndPreparedBlocks()
+        testExactSource()
+        testTableTaskAndImageSearch()
         testDistantRowMatches()
-        print("PreviewSearchTests: 9 passed")
+        testSearchScrollTargets()
+        print("PreviewSearchTests: 11 passed")
+    }
+
+    private static func testTableTaskAndImageSearch() {
+        let blocks = parseBlocks(from: """
+        | One | **Café** |
+        | --- | ---: |
+        | Café | Café |
+        - [x] Café
+        ![Café](photos/Café.png)
+        """)
+        let matches = previewSearchMatches(in: blocks, query: "cafe")
+        guard matches.map(\.blockLine) == [0, 0, 0, 3, 4],
+              matches.map(\.segmentIndex) == [1, 2, 3, 0, 0],
+              matches.allSatisfy({ $0.characterRange == 0..<4 }),
+              previewSearchMatches(in: blocks, query: "[x]").isEmpty,
+              previewSearchMatches(in: blocks, query: "photos").isEmpty else {
+            fail("search should index rendered cells, task text and image descriptions exactly once")
+        }
+    }
+
+    private static func testSearchScrollTargets() {
+        let source = """
+        # Hit
+        Hit
+
+        > Hit
+        - Hit
+        - [ ] Hit
+        1. Hit
+
+        | Name | Hit |
+        | --- | --- |
+        | Day | Hit |
+
+        ![Hit](pic.png)
+        ```
+        Hit
+        ```
+        """
+        let blocks = parseBlocks(from: source)
+        let byLine = Dictionary(uniqueKeysWithValues: blocks.map { ($0.lineNumber, $0.content) })
+        let targets = previewSearchMatches(in: blocks, query: "Hit").map { match in
+            match.rowSegment(in: byLine[match.blockLine]!)
+        }
+        guard targets == [nil, nil, nil, 0, 1, 0, 0, 2, nil, nil] else {
+            fail("only lists and tables should request a second scroll to a row")
+        }
     }
 
     private static func testDistantRowMatches() {
@@ -112,32 +161,19 @@ enum PreviewSearchTests {
         exit(1)
     }
 
-    private static func testAnalysisCacheInvalidation() {
-        var parses = 0
-        var searches = 0
-        let cache = PreviewAnalysisCache(parse: {
-            parses += 1
-            return parseBlocks(from: $0)
-        }, search: {
-            searches += 1
-            return previewSearchMatches(in: $0, query: $1, locale: $2)
-        })
-        let english = Locale(identifier: "en_US")
-        for _ in 0..<10 {
-            let result = cache.value(markdown: "# alpha", query: "alpha", locale: english)
-            guard result.matchesByBlock[0]?.count == 1 else { fail("cached grouping lost matches") }
+    private static func testSearchResultGrouping() {
+        let blocks = parseBlocks(from: "# Alpha\n\nalpha then alpha\n\nOther")
+        let results = PreviewSearchResults(blocks: blocks, query: "ALPHA")
+        guard results.matches.map(\.id) == [0, 1, 2],
+              results.matchesByBlock[0]?.map(\.id) == [0],
+              results.matchesByBlock[2]?.map(\.id) == [1, 2],
+              results.matchesByBlock[4] == nil else {
+            fail("prepared search results dropped or reordered the matches")
         }
-        guard parses == 1, searches == 1 else { fail("unchanged analysis was recomputed") }
-        let changed = cache.value(markdown: "# xx alpha", query: "alpha", locale: english)
-        guard parses == 2, searches == 2, changed.matches.first?.characterRange == 3..<8 else {
-            fail("text changed with same match count but cache did not invalidate")
+        let empty = PreviewSearchResults(blocks: blocks, query: "")
+        guard empty.matches.isEmpty, empty.matchesByBlock.isEmpty else {
+            fail("an empty query should not expose the previous matches")
         }
-        let closed = cache.value(markdown: "# xx alpha", query: "", locale: english)
-        guard parses == 2, searches == 3, closed.matches.isEmpty else { fail("query invalidation failed") }
-        _ = cache.value(markdown: "# xx alpha", query: "", locale: Locale(identifier: "tr_TR"))
-        guard parses == 2, searches == 4 else { fail("locale invalidation failed") }
-        let other = PreviewAnalysisCache().value(markdown: "# beta", query: "alpha")
-        guard other.matches.isEmpty else { fail("analysis leaked between documents") }
     }
 
     private static func testDerivedCacheIsBoundedAndIndependent() {
@@ -154,25 +190,20 @@ enum PreviewSearchTests {
         guard parses == 3 else { fail("cache retained historical entries instead of one snapshot") }
     }
 
-    private static func testExactSourceAndPreparedBlocks() {
+    private static func testExactSource() {
         let composed = "caf\u{e9} word"
         let decomposed = "cafe\u{301} word"
         guard composed == decomposed,
               MarkdownSource(composed) != MarkdownSource(decomposed) else {
             fail("source identity did not distinguish exact Unicode bytes")
         }
-        var parses = 0
-        let cache = PreviewAnalysisCache(parse: { parses += 1; return parseBlocks(from: $0) })
-        let first = cache.value(markdown: composed, query: "word")
-        let second = cache.value(markdown: decomposed, query: "word")
-        guard parses == 2, first.matches.count == 1, second.matches.count == 1 else {
-            fail("canonical-equivalent source replacement reused stale blocks")
-        }
-        let source = "# Already prepared"
-        let prepared = parseBlocks(from: source)
-        let third = cache.value(markdown: source, query: "prepared", preparedBlocks: prepared)
-        guard parses == 2, third.matches.count == 1 else {
-            fail("prepared background blocks were parsed again on the UI thread")
+        let prefix = String(repeating: "Capítulo 👩🏽‍💻 ", count: 1000)
+        let a = prefix + composed + decomposed
+        let b = prefix + decomposed + composed
+        guard a == b, a.utf8.count == b.utf8.count, MarkdownSource(a) != MarkdownSource(b),
+              MarkdownSource(a) == MarkdownSource(String(decoding: Array(a.utf8), as: UTF8.self)),
+              MarkdownSource("") == MarkdownSource("") else {
+            fail("same length or canonical equivalence cannot replace byte equality")
         }
     }
 }

@@ -2,9 +2,9 @@
 
 Un espacio para tus palabras. MarkD es un lector y editor Markdown nativo para macOS, construido con SwiftUI y AppKit.
 
-**[Descargar MarkD 1.0.2 para Apple Silicon](https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.0.2/MarkD-1.0.2-build29-Notarized.dmg)** · [Sitio web de MarkD](https://jandresvc.github.io/MarkD-macOS/)
+**[Descargar MarkD 1.1 para Apple Silicon](https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.1.0-dmg/MarkD-1.1-build36-Notarized.dmg)**
 
-Abre el DMG y arrastra MarkD a Aplicaciones. El instalador estable de la build 29 está firmado con Developer ID y notarizado por Apple. [Notas de la versión y SHA-256](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.0.2)
+Abre el DMG y arrastra MarkD a Aplicaciones. La build 36 está firmada con Developer ID y notarizada por Apple. [Notas y SHA-256](https://github.com/JAndresVC/MarkD-macOS/releases/tag/v1.1.0-dmg) · [Código de la build 36](https://github.com/JAndresVC/MarkD-macOS/tree/v1.1.0).
 
 ![Markdown con formato en Vista previa](docs/screenshots/preview.jpg)
 
@@ -27,45 +27,29 @@ Las capturas corresponden a Beta 9 y usan un documento sintético.
 
 Abre archivos `.md`, `.markdown` y texto plano. Lee y guarda UTF-8 preservando el BOM, Unicode y saltos de línea; rechaza bytes inválidos sin repararlos silenciosamente. No convierte automáticamente otras codificaciones.
 
-La Vista previa admite encabezados ATX y Setext, párrafos, citas, listas básicas, divisores, bloques de código y formato inline. Tablas, imágenes, listas de tareas y notas al pie todavía no están implementadas; no se declara compatibilidad completa con CommonMark o GFM.
+La Vista previa admite encabezados ATX y Setext, párrafos, citas, listas básicas, divisores, bloques de código y formato inline. También admite tablas, imágenes locales en líneas independientes y tareas interactivas. El soporte de Markdown es parcial. Consulta los límites en [la guía del proyecto](PROJECT_GUIDE.md).
 
 El editor y la Vista previa usan componentes nativos. Las listas grandes se muestran bajo demanda. Abrir desde la bienvenida usa el flujo nativo de documentos de macOS para conservar el acceso necesario al guardar y preservar versiones.
 
 El autoguardado nativo tiene un intervalo mínimo de un segundo. Tras una interrupción, MarkD ofrece los borradores disponibles. También se pueden consultar en **Archivo → Recuperar borradores…**. **Abrir copia** crea un documento nuevo y conserva el original.
 
-Si tienes la 1.0, descarga el DMG una vez y arrastra MarkD a Aplicaciones. Desde la 1.0.1, usa **MarkD → Buscar actualizaciones…** para consultar el [catálogo estable de Sparkle](https://jandresvc.github.io/MarkD-macOS/stable/appcast.xml). La consulta es manual. Si tienes la 1.0.1, elige instalar la actualización y reiniciar MarkD. Tus documentos siguen disponibles en Recientes. Las versiones piloto usan otro catálogo.
+Si tienes la 1.0, descarga el DMG una vez y arrastra MarkD a Aplicaciones. Desde la 1.0.1, usa **MarkD → Buscar actualizaciones…** para consultar el [catálogo estable de Sparkle](https://jandresvc.github.io/MarkD-macOS/stable/appcast.xml). La consulta es manual y puedes decidir cuándo instalar. Las versiones piloto usan otro catálogo.
 
 ## Mantenimiento y próximos pasos
 
-- **1.0.2 estable** · La búsqueda en listas largas de Vista previa reutiliza los resultados de cada fila y calcula sus marcadores bajo demanda.
-- **1.1 en desarrollo** · Tablas, imágenes locales y tareas interactivas en Vista previa. Probarlas con documentos largos, navegación por teclado y el selector de modos de macOS 27.
+- **1.0.2** · La búsqueda en listas largas de Vista previa reutiliza los resultados de cada fila y calcula sus marcadores bajo demanda.
+- **1.1** · Tablas, imágenes locales, tareas interactivas y búsqueda en segundo plano en Vista previa.
 
 ## Requisitos
 
 - Mac con Apple Silicon y macOS 26.4 o posterior para instalar la descarga.
 - Xcode 27 con SDK macOS 27 para compilar el código.
 
-La compilación y las pruebas de la 1.0.2 se realizaron en macOS 27.3 con Xcode 27.2 sobre Apple Silicon. La ejecución en macOS 26.4 sigue pendiente.
+La compilación y las pruebas de la 1.1 se realizaron en macOS 27.3 con Xcode 27.2 sobre Apple Silicon. La ejecución en macOS 26.4 sigue pendiente.
 
 ## Compilar y abrir
 
-Abre `MarkD.xcodeproj` en Xcode, selecciona el esquema MarkD y ejecuta sobre tu Mac.
-
-También puedes hacer doble clic en `Abrir MarkD.command` o ejecutar desde la raíz:
-
-```bash
-./Abrir\ MarkD.command
-```
-
-La primera ejecución compila y abre la app. Si MarkD ya está abierta, el iniciador la lleva al frente para conservar los documentos abiertos.
-
-Para recompilar desde la entrada de desarrollo:
-
-```bash
-./script/build_and_run.sh
-```
-
-Esta entrada solicita el cierre normal de MarkD antes de recompilar y cancela la operación si la app sigue esperando que guardes un documento.
+Abre `MarkD.xcodeproj` en Xcode, selecciona el esquema MarkD y compila para tu Mac. La app y el framework Sparkle deben estar firmados por el mismo equipo. Los iniciadores de desarrollo que buscan el identificador piloto corresponden a ese flujo de QA.
 
 ## Atajos
 
@@ -92,13 +76,13 @@ Resultados, fechas y límites: [Validación](docs/VALIDATION.md). Próximas etap
 ./script/test_all.sh
 ```
 
-Ejecuta doce suites y conserva resultados por suite. Para añadir la comprobación de metadatos del bundle:
+Ejecuta trece suites y conserva resultados por suite. Para añadir la comprobación de metadatos del bundle:
 
 ```bash
 ./script/test_all.sh /ruta/a/MarkD.app
 ```
 
-Los benchmarks y recorridos UI se ejecutan por separado. La [regresión de apertura y guardado](Tests/DocumentOpeningRegression.md) describe los recorridos asistidos de guardado y recuperación y no forma parte del total automático.
+Los benchmarks y recorridos de interfaz se ejecutan por separado. Repite la [prueba de tareas](Tests/PreviewTaskRegression.md) en la app extraída del instalador para comprobar Deshacer y Rehacer. La [regresión de apertura y guardado](Tests/DocumentOpeningRegression.md) describe los recorridos asistidos de guardado y recuperación y no forma parte del total automático.
 
 ## Empaquetado local
 
@@ -110,7 +94,7 @@ uv pip install --python .build/dmg-tools/bin/python --require-hashes -r script/d
 ./script/package_dmg.sh
 ```
 
-Genera `dist/MarkD-1.0.2-Installer.dmg`, con MarkD a la izquierda y Aplicaciones a la derecha. Valida la app y la imagen, y rechaza sobrescribir un archivo existente. Admite otra ruta de salida libre como primer argumento.
+Genera `dist/MarkD-1.1-Installer.dmg`, con MarkD a la izquierda y Aplicaciones a la derecha. Valida la app y la imagen, y rechaza sobrescribir un archivo existente. Admite otra ruta de salida libre como primer argumento.
 
 Las herramientas del instalador tienen versiones y hashes fijados y se usan durante el desarrollo. Este comando genera la imagen para pruebas locales. El instalador estable firmado y notarizado se distribuye como adjunto de GitHub Releases.
 

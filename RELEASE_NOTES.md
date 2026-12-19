@@ -1,3 +1,34 @@
+# MarkD 1.1 (build 36)
+
+- Vista previa admite tablas, imágenes locales y tareas interactivas con Deshacer.
+- Buscar analiza el documento en segundo plano, cancela consultas anteriores y vuelve a mostrar un resultado aunque siga seleccionado.
+- Vista previa reutiliza el análisis al cambiar de modo si el documento sigue igual.
+- Se verificaron la recarga desde TextEdit, el guardado desde Recientes y la recuperación tras un cierre forzado en la candidata.
+
+# MarkD 1.1 RC1 (build 35, local)
+
+- Candidata de la 1.1 con las mejoras de Vista previa y Buscar de la Beta 5.
+- Se verificaron la recarga desde TextEdit, el guardado desde Recientes después de reiniciar y la recuperación de borradores tras un cierre forzado.
+- El paquete conserva el nombre MarkD Beta para actualizar la instalación local de pruebas.
+
+# MarkD 1.1 Beta 5 (build 34, local)
+
+- Buscar en Vista previa analiza el documento en segundo plano y cancela las consultas que reemplazas mientras escribes.
+- Buscar anterior y Buscar siguiente vuelven a mostrar una coincidencia única aunque te hayas desplazado.
+- Al regresar desde Editar o RAW, Vista previa reutiliza el análisis del documento si el contenido sigue igual.
+
+# MarkD 1.1 Beta 4 (build 33, local)
+
+- Buscar en Vista previa evita el bloqueo al saltar a un párrafo lejano en documentos grandes.
+- Las tareas también muestran casillas cuando hay un tabulador después de la viñeta o del número.
+- Al recargar el documento se descartan las acciones de casillas que pertenecían al contenido anterior.
+
+# MarkD 1.1 Beta 3 (build 32, local)
+
+- Marca tareas desde Vista previa y busca texto en tablas y descripciones de imágenes.
+- Abre una imagen local enlazada en su propia línea. Si macOS solicita acceso, elige esa misma imagen. La app puede pedirlo de nuevo al reiniciar.
+- Prueba los ejemplos desde Bienvenida → Explorar Markdown. El selector de modos conserva las pestañas nativas y cambia al menú compacto al estrechar la ventana.
+
 # MarkD 1.0.2 (build 29)
 
 - Vista previa prepara las viñetas y la numeración cuando se muestra cada fila. Al buscar en una lista larga, localiza las coincidencias de cada fila sin recorrer la lista completa.

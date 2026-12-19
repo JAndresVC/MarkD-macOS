@@ -89,6 +89,14 @@ struct L10n {
     let noHeadingsHint: String
     let loadingDocument: String
 
+    // Preview
+    let taskLabel: String
+    let imageLocalOnly: String
+    let imageSaveFirst: String
+    let imageUnavailable: String
+    let imageChoose: String
+    let imageChooseExact: String
+
     // Menus
     let checkForUpdates: String
     let updatesUnavailable: String
@@ -103,6 +111,7 @@ struct L10n {
     let findInPreview: String
     let findNext: String
     let findPrevious: String
+    let searchingPreview: String
     let noMatches: String
     let closeSearch: String
 
@@ -150,6 +159,12 @@ struct L10n {
         noHeadings: "No Headings",
         noHeadingsHint: "Add headings with # to see the outline.",
         loadingDocument: "Preparing document…",
+        taskLabel: "Task",
+        imageLocalOnly: "Only relative image paths inside the document folder are supported.",
+        imageSaveFirst: "Save the document to preview local images.",
+        imageUnavailable: "Image unavailable",
+        imageChoose: "Choose Image…",
+        imageChooseExact: "Select the linked image to allow access.",
         checkForUpdates: "Check for Updates…",
         updatesUnavailable: "Updates are not available yet",
         updatesUnavailableDetail: "This build does not have an update channel configured.",
@@ -163,6 +178,7 @@ struct L10n {
         findInPreview: "Find in Preview",
         findNext: "Find Next",
         findPrevious: "Find Previous",
+        searchingPreview: "Searching preview…",
         noMatches: "No Matches",
         closeSearch: "Close Search",
         general: "General",
@@ -210,6 +226,18 @@ struct L10n {
         - **Preview mode** — rendered output
         - Clean, minimal design
 
+        ## Try it in Preview
+
+        - [x] Open this guide
+        - [ ] Check this task in Preview
+
+        | Chapter | Minutes |
+        | :--- | ---: |
+        | 1 | 15 |
+        | 2 | 20 |
+
+        Save this document and use a relative image path, such as `![MarkD](markd.png)`
+
         ## Code Example
 
         ```swift
@@ -230,6 +258,12 @@ struct L10n {
         noHeadings: "Sin encabezados",
         noHeadingsHint: "Añade encabezados con # para ver el esquema.",
         loadingDocument: "Preparando documento…",
+        taskLabel: "Tarea",
+        imageLocalOnly: "Solo se admiten rutas relativas dentro de la carpeta del documento.",
+        imageSaveFirst: "Guarda el documento para ver las imágenes locales.",
+        imageUnavailable: "Imagen no disponible",
+        imageChoose: "Seleccionar imagen…",
+        imageChooseExact: "Selecciona la imagen vinculada para permitir el acceso.",
         checkForUpdates: "Buscar actualizaciones…",
         updatesUnavailable: "Las actualizaciones aún no están disponibles",
         updatesUnavailableDetail: "Esta compilación no tiene un canal de actualización configurado.",
@@ -243,6 +277,7 @@ struct L10n {
         findInPreview: "Buscar en Vista previa",
         findNext: "Buscar siguiente",
         findPrevious: "Buscar anterior",
+        searchingPreview: "Buscando en vista previa…",
         noMatches: "Sin coincidencias",
         closeSearch: "Cerrar búsqueda",
         general: "General",
@@ -290,6 +325,18 @@ struct L10n {
         - **Modo Vista previa** — resultado renderizado
         - Diseño limpio y minimalista
 
+        ## Pruébalo en Vista previa
+
+        - [x] Abrir esta guía
+        - [ ] Marca esta tarea en Vista previa
+
+        | Capítulo | Minutos |
+        | :--- | ---: |
+        | 1 | 15 |
+        | 2 | 20 |
+
+        Guarda el documento y usa una ruta relativa para la imagen, por ejemplo `![MarkD](markd.png)`
+
         ## Ejemplo de código
 
         ```swift
@@ -310,6 +357,12 @@ struct L10n {
         noHeadings: "Sense encapçalaments",
         noHeadingsHint: "Afegeix encapçalaments amb # per veure l'esquema.",
         loadingDocument: "Preparant el document…",
+        taskLabel: "Tasca",
+        imageLocalOnly: "Només s’admeten rutes relatives dins de la carpeta del document.",
+        imageSaveFirst: "Desa el document per veure les imatges locals.",
+        imageUnavailable: "Imatge no disponible",
+        imageChoose: "Selecciona una imatge…",
+        imageChooseExact: "Selecciona la imatge enllaçada per permetre-hi l’accés.",
         checkForUpdates: "Cerca actualitzacions…",
         updatesUnavailable: "Les actualitzacions encara no estan disponibles",
         updatesUnavailableDetail: "Aquesta compilació no té cap canal d’actualització configurat.",
@@ -323,6 +376,7 @@ struct L10n {
         findInPreview: "Cerca a la previsualització",
         findNext: "Cerca la següent",
         findPrevious: "Cerca l'anterior",
+        searchingPreview: "Cercant a la vista prèvia…",
         noMatches: "Sense coincidències",
         closeSearch: "Tanca la cerca",
         general: "General",
@@ -370,6 +424,18 @@ struct L10n {
         - **Mode Previsualització** — resultat renderitzat
         - Disseny net i minimalista
 
+        ## Prova-ho a la previsualització
+
+        - [x] Obrir aquesta guia
+        - [ ] Marca aquesta tasca a la previsualització
+
+        | Capítol | Minuts |
+        | :--- | ---: |
+        | 1 | 15 |
+        | 2 | 20 |
+
+        Desa el document i fes servir un camí relatiu per a la imatge, per exemple `![MarkD](markd.png)`
+
         ## Exemple de codi
 
         ```swift
@@ -390,6 +456,12 @@ struct L10n {
         noHeadings: "見出しがありません",
         noHeadingsHint: "# で見出しを追加するとアウトラインが表示されます。",
         loadingDocument: "書類を準備中…",
+        taskLabel: "タスク",
+        imageLocalOnly: "書類のフォルダ内の画像を相対パスで指定してください。",
+        imageSaveFirst: "ローカル画像を表示するには書類を保存してください。",
+        imageUnavailable: "画像を表示できません",
+        imageChoose: "画像を選択…",
+        imageChooseExact: "アクセスを許可するには、リンク先の画像を選択してください。",
         checkForUpdates: "アップデートを確認…",
         updatesUnavailable: "アップデートはまだ利用できません",
         updatesUnavailableDetail: "このビルドにはアップデートチャンネルが設定されていません。",
@@ -403,6 +475,7 @@ struct L10n {
         findInPreview: "プレビュー内を検索",
         findNext: "次を検索",
         findPrevious: "前を検索",
+        searchingPreview: "プレビューを検索中…",
         noMatches: "一致なし",
         closeSearch: "検索を閉じる",
         general: "一般",
@@ -449,6 +522,18 @@ struct L10n {
         - **編集モード** — Markdown をそのまま入力
         - **プレビューモード** — レンダリング結果を表示
         - すっきりしたミニマルデザイン
+
+        ## プレビューで試す
+
+        - [x] ガイドを開く
+        - [ ] プレビューでこのタスクを完了する
+
+        | 章 | 分 |
+        | :--- | ---: |
+        | 1 | 15 |
+        | 2 | 20 |
+
+        書類を保存し、画像には次のような相対パスを使います。 `![MarkD](markd.png)`
 
         ## コード例
 

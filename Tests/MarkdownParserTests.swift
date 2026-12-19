@@ -18,7 +18,69 @@ struct MarkdownParserTests {
         testOutlineMatchesPreviewAroundListContinuations()
         testInitialBOMDoesNotHideMarkdownSyntax()
         testInteriorBOMRemainsContent()
-        print("MarkdownParserTests: 15 passed")
+        testTasks()
+        testTabSeparatedTasks()
+        testTables()
+        testImages()
+        print("MarkdownParserTests: 19 passed")
+    }
+
+    private static func testTasks() {
+        let source = "\u{feff}- [ ] **First**\r\n  continued\r  * [X] Nested\n+ [x]link\n7)  [x] Done\n1. [ ]"
+        let blocks = parseBlocks(from: source)
+        guard blocks.count == 2, case .bulletList(let items) = blocks[0].content,
+              case .orderedList(let ordered) = blocks[1].content,
+              items.map({ $0.task?.checked }) == [false, true, nil],
+              items.map({ String($0.text.characters) }) == ["First\ncontinued", "Nested", "[x]link"],
+              items[0].task?.column == 4, items[1].task?.line == 2, items[1].task?.column == 5,
+              ordered.map({ $0.task?.checked }) == [true, false],
+              ordered.map(\.displayNumber) == [7, 8], ordered[0].task?.column == 5 else {
+            fail("tasks must retain marker position, continuations and ordered numbering")
+        }
+    }
+
+    private static func testTabSeparatedTasks() {
+        let source = "\u{feff}-\t[ ] Uno\r\n*\t[x] Dos\r\n+\t[ ] Tres\r\n3.\t[X] Cuatro\r\n4)\t[ ] Cinco\r\n---"
+        let blocks = parseBlocks(from: source)
+        guard blocks.count == 3, case .bulletList(let bullets) = blocks[0].content,
+              case .orderedList(let ordered) = blocks[1].content, case .divider = blocks[2].content,
+              (bullets + ordered).map({ $0.task?.checked }) == [false, true, false, true, false],
+              (bullets + ordered).map({ $0.task?.column }) == [4, 3, 3, 4, 4],
+              parseHeadings(from: source).isEmpty else {
+            fail("tab-separated tasks must remain editable, with exact UTF-16 marker offsets")
+        }
+    }
+
+    private static func testTables() {
+        let source = "A | B | C\r\n:--- | :---: | ---:\r| **one** | a\\|b | `x` |\n|short|\n---\nTitle\n==="
+        let blocks = parseBlocks(from: source)
+        guard blocks.count == 3, case .table(let table) = blocks[0].content,
+              table.alignments == [.leading, .center, .trailing],
+              table.rows.map({ $0.map { String($0.characters) } }) == [["A", "B", "C"], ["one", "a|b", "x"], ["short"]],
+              case .divider = blocks[1].content, parseHeadings(from: source).map(\.title) == ["Title"] else {
+            fail("table alignment, literal pipes, short rows and heading boundaries")
+        }
+        for literal in ["A | B\n--- | --- | ---", "A | B\n--- | :", "A \\| B\n| --- |", "```\nA|B\n---|---\n```"] {
+            if parseBlocks(from: literal).contains(where: { if case .table = $0.content { return true }; return false }) {
+                fail("malformed or fenced table should remain literal")
+            }
+        }
+    }
+
+    private static func testImages() {
+        let source = "![**Sun**](<img/Sun (1).png> \"Title\")\n---\n![night](img/night(2).png)\n# Heading"
+        let blocks = parseBlocks(from: source)
+        guard blocks.count == 4, case .image(let alt, let path) = blocks[0].content,
+              alt == "Sun", path == "img/Sun (1).png", case .divider = blocks[1].content,
+              case .image("night", "img/night(2).png") = blocks[2].content,
+              parseHeadings(from: source).map(\.title) == ["Heading"] else {
+            fail("image destinations, descriptions and heading boundaries")
+        }
+        for literal in ["![photo](x) text", "![a](x) ![b](y)", "![a](b", "```\n![a](x)\n```"] {
+            if parseBlocks(from: literal).contains(where: { if case .image = $0.content { return true }; return false }) {
+                fail("only standalone images should become image blocks")
+            }
+        }
     }
 
     private static func testInitialBOMDoesNotHideMarkdownSyntax() {

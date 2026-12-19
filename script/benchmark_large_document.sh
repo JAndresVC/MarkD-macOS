@@ -13,6 +13,7 @@ env DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
     "$project_dir/MarkD/SyntaxHighlighter.swift" \
     "$project_dir/MarkD/PreviewSearch.swift" \
     "$project_dir/MarkD/PreviewSearchText.swift" \
+    "$project_dir/MarkD/PreviewImage.swift" \
     "$project_dir/MarkD/MarkdownPreviewView.swift" \
     "$project_dir/Tests/LargeDocumentBenchmark.swift" \
     -module-cache-path "$test_dir/module-cache" \

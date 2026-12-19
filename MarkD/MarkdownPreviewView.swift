@@ -2,14 +2,35 @@ import SwiftUI
 
 // MARK: - Main View
 
+@Observable
+final class PreviewDocumentCache {
+    var prepared: (source: MarkdownSource, blocks: [MarkdownBlock])?
+}
+
+private struct PreviewSearchRequest: Equatable {
+    let source: MarkdownSource
+    let query: String
+    let locale: Locale
+}
+
+private struct PreviewMatchNavigation: Equatable {
+    let match: PreviewSearchMatch
+    let request: Int
+}
+
 struct MarkdownPreviewView: View {
     let markdown: String
     @Binding var scrollToLine: Int?
+    var documentURL: URL? = nil
+    var toggleTask: ((String, TaskMarker) -> String?)? = nil
+    var documentCache: PreviewDocumentCache? = nil
     @State private var searchText = ""
     @State private var isSearchPresented = false
     @State private var activeMatchIndex = 0
-    @State private var analysisCache = PreviewAnalysisCache()
-    @State private var prepared: (source: MarkdownSource, blocks: [MarkdownBlock])?
+    @State private var localCache = PreviewDocumentCache()
+    @State private var pendingTaskEdit: MarkdownSource?
+    @State private var searchResult: (request: PreviewSearchRequest, result: PreviewSearchResults)?
+    @State private var revealRequest = 0
     @FocusState private var isSearchFieldFocused: Bool
     @Environment(\.appTheme) private var theme
     @Environment(\.editorFontSize) private var fontSize
@@ -18,19 +39,24 @@ struct MarkdownPreviewView: View {
 
     var body: some View {
         let source = MarkdownSource(markdown)
+        let cache = documentCache ?? localCache
+        let prepared = cache.prepared
         let isReady = prepared?.source == source
+        // Task markers do not change searchable text or source line numbers.
+        let isToggling = !isReady && pendingTaskEdit == source
+        let displayed = isReady || isToggling ? prepared : nil
         let effectiveQuery = isSearchPresented ? searchText : ""
-        let result = isReady
-            ? analysisCache.value(markdown: markdown, query: effectiveQuery,
-                                  preparedBlocks: prepared?.blocks)
-            : PreviewAnalysis(blocks: [], matches: [], matchesByBlock: [:])
-        let blocks = result.blocks
-        let searchMatches = result.matches
-        let searchMatchesByBlock = result.matchesByBlock
-        let activeMatch = searchMatches.indices.contains(activeMatchIndex)
-            ? searchMatches[activeMatchIndex]
-            : nil
-        let activeMatchID = activeMatch?.id
+        let request = displayed.flatMap { snapshot in
+            effectiveQuery.isEmpty ? nil : PreviewSearchRequest(
+                source: snapshot.source, query: effectiveQuery, locale: .current
+            )
+        }
+        let result = searchResult?.request == request ? searchResult?.result : nil
+        let isSearching = !effectiveQuery.isEmpty && result == nil
+        let blocks = displayed?.blocks ?? []
+        let matches = result?.matches ?? []
+        let activeMatch = matches.indices.contains(activeMatchIndex) ? matches[activeMatchIndex] : nil
+        let navigation = activeMatch.map { PreviewMatchNavigation(match: $0, request: revealRequest) }
 
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
@@ -38,10 +64,20 @@ struct MarkdownPreviewView: View {
                     ForEach(blocks) { block in
                         MarkdownBlockView(
                             block: block,
-                            searchMatches: searchMatchesByBlock[block.lineNumber, default: []],
-                            activeMatchID: activeMatchID
+                            documentURL: documentURL,
+                            toggleTask: { marker in
+                                guard isReady else { return }
+                                DispatchQueue.main.async {
+                                    guard cache.prepared?.source == source, pendingTaskEdit == nil,
+                                          let updated = toggleTask?(source.text, marker) else { return }
+                                    pendingTaskEdit = MarkdownSource(updated)
+                                }
+                            },
+                            searchMatches: result?.matchesByBlock[block.lineNumber] ?? [],
+                            activeMatchID: activeMatch?.blockLine == block.lineNumber ? activeMatch?.id : nil
                         )
-                            .id(block.lineNumber)
+                        .environment(\.previewSearchRevealRequest,
+                                     activeMatch?.blockLine == block.lineNumber ? revealRequest : 0)
                     }
                 }
                 .padding(.horizontal, 40)
@@ -49,66 +85,83 @@ struct MarkdownPreviewView: View {
                 .frame(maxWidth: 720, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
-            .onChange(of: isReady ? scrollToLine : nil) { _, newVal in
+            .onChange(of: isReady ? scrollToLine : nil, initial: true) { _, newVal in
                 guard let line = newVal else { return }
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
                     proxy.scrollTo(line, anchor: .top)
                 }
-                DispatchQueue.main.async { scrollToLine = nil }
+                DispatchQueue.main.async { if scrollToLine == line { scrollToLine = nil } }
             }
-            .onChange(of: activeMatch) { _, match in
-                guard let match else { return }
-                // Materialize a distant lazy block before its Text geometry
-                // reveals the precise match (including horizontal code scroll).
+            .onChange(of: navigation) { _, next in
+                guard let next else { return }
+                let match = next.match
+                // The active block may have moved offscreen since the last command,
+                // even when the requested match is in the same block.
                 proxy.scrollTo(match.blockLine, anchor: .top)
+                guard let block = blocks.first(where: { $0.lineNumber == match.blockLine }),
+                      let segment = match.rowSegment(in: block.content) else { return }
                 DispatchQueue.main.async {
                     guard isSearchPresented, activeMatchIndex == match.id,
-                          searchText == effectiveQuery, prepared?.source == source else { return }
+                          searchText == effectiveQuery, revealRequest == next.request,
+                          cache.prepared?.source == displayed?.source else { return }
                     proxy.scrollTo(PreviewListRowID(blockLine: match.blockLine,
-                                                   segmentIndex: match.segmentIndex), anchor: .top)
+                                                   segmentIndex: segment), anchor: .top)
                 }
             }
         }
         .background(theme.colors.background)
         .overlay {
-            if !isReady { ProgressView(strings.loadingDocument) }
+            if !isReady && !isToggling { ProgressView(strings.loadingDocument) }
         }
         .task(id: source) {
-            guard let blocks = await backgroundMarkdownAnalysis({ parseBlocks(from: source.text) }) else { return }
-            prepared = (source, blocks)
+            guard cache.prepared?.source != source,
+                  let blocks = await backgroundMarkdownAnalysis({ parseBlocks(from: source.text) }) else { return }
+            if pendingTaskEdit == source, let searchResult, searchResult.request.source == cache.prepared?.source {
+                // A checkbox edit changes no match. Retag the results without jumping.
+                self.searchResult = (PreviewSearchRequest(source: source, query: searchResult.request.query,
+                                                          locale: searchResult.request.locale), searchResult.result)
+            }
+            cache.prepared = (source, blocks)
+            pendingTaskEdit = nil
+        }
+        .task(id: request) {
+            guard let request, let displayed else {
+                searchResult = nil
+                activeMatchIndex = 0
+                return
+            }
+            guard searchResult?.request != request else { return }
+            // Coalesce typing and stop scanning when a newer query replaces this one.
+            do { try await Task.sleep(for: .milliseconds(75)) } catch { return }
+            let blocks = displayed.blocks
+            guard let found = await backgroundMarkdownAnalysis({
+                PreviewSearchResults(blocks: blocks, query: request.query, locale: request.locale)
+            }) else { return }
+            activeMatchIndex = 0
+            searchResult = (request, found)
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if isSearchPresented {
-                searchBar(matchCount: searchMatches.count)
-            }
-        }
-        .onChange(of: searchText) { _, _ in
-            activeMatchIndex = 0
-        }
-        .onChange(of: searchMatches.count) { _, count in
-            if count == 0 {
-                activeMatchIndex = 0
-            } else if activeMatchIndex >= count {
-                activeMatchIndex = count - 1
+                searchBar(matchCount: matches.count, isSearching: isSearching)
             }
         }
         .focusedSceneValue(\.previewFindActions, PreviewFindActions(
             show: { showSearch() },
             next: {
                 if isSearchPresented {
-                    selectMatch(.next, total: searchMatches.count)
+                    selectMatch(.next, total: matches.count)
                 } else {
                     showSearch()
                 }
             },
             previous: {
                 if isSearchPresented {
-                    selectMatch(.previous, total: searchMatches.count)
+                    selectMatch(.previous, total: matches.count)
                 } else {
                     showSearch()
                 }
             },
-            canNavigate: !searchMatches.isEmpty
+            canNavigate: !matches.isEmpty
         ))
     }
 
@@ -119,6 +172,7 @@ struct MarkdownPreviewView: View {
             direction: direction
         ) else { return }
         activeMatchIndex = newIndex
+        revealRequest &+= 1
     }
 
     private func showSearch() {
@@ -133,7 +187,7 @@ struct MarkdownPreviewView: View {
         isSearchPresented = false
     }
 
-    private func searchBar(matchCount: Int) -> some View {
+    private func searchBar(matchCount: Int, isSearching: Bool) -> some View {
         HStack(spacing: 6) {
             Spacer(minLength: 20)
 
@@ -145,12 +199,18 @@ struct MarkdownPreviewView: View {
                     selectMatch(.next, total: matchCount)
                 }
 
-            Text(matchCount == 0
-                 ? (searchText.isEmpty ? "0/0" : strings.noMatches)
-                 : "\(activeMatchIndex + 1)/\(matchCount)")
-                .foregroundStyle(theme.colors.secondaryText)
-                .monospacedDigit()
-                .frame(minWidth: 34)
+            if isSearching {
+                ProgressView()
+                    .accessibilityLabel(strings.searchingPreview)
+                    .frame(minWidth: 34)
+            } else {
+                Text(matchCount == 0
+                     ? (searchText.isEmpty ? "0/0" : strings.noMatches)
+                     : "\(activeMatchIndex + 1)/\(matchCount)")
+                    .foregroundStyle(theme.colors.secondaryText)
+                    .monospacedDigit()
+                    .frame(minWidth: 34)
+            }
 
             Button {
                 selectMatch(.previous, total: matchCount)
@@ -197,6 +257,8 @@ struct MarkdownPreviewView: View {
 
 private struct MarkdownBlockView: View {
     let block: MarkdownBlock
+    let documentURL: URL?
+    let toggleTask: (TaskMarker) -> Void
     let searchMatches: [PreviewSearchMatch]
     let activeMatchID: Int?
     @Environment(\.appTheme) private var theme
@@ -238,7 +300,8 @@ private struct MarkdownBlockView: View {
                 items: items,
                 ordered: false,
                 searchMatches: searchMatches,
-                activeMatchID: activeMatchID
+                activeMatchID: activeMatchID,
+                toggleTask: toggleTask
             )
         case .orderedList(let items):
             ListBlockView(
@@ -246,8 +309,25 @@ private struct MarkdownBlockView: View {
                 items: items,
                 ordered: true,
                 searchMatches: searchMatches,
-                activeMatchID: activeMatchID
+                activeMatchID: activeMatchID,
+                toggleTask: toggleTask
             )
+        case .image(let alt, let source):
+            VStack(spacing: 6) {
+                PreviewImage(alt: alt, source: source, documentURL: documentURL)
+                if !alt.isEmpty {
+                    PreviewSearchText(text: highlighted(AttributedString(alt), segmentIndex: 0),
+                                      matches: searchMatches, activeMatchID: activeMatchID)
+                        .font(.system(size: fontSize))
+                        .foregroundStyle(theme.colors.secondaryText)
+                        .textSelection(.enabled)
+                        .accessibilityHidden(true) // The image already exposes its description.
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, 12)
+        case .table(let table):
+            tableView(table)
         case .divider:
             Rectangle()
                 .fill(theme.colors.divider)
@@ -256,10 +336,44 @@ private struct MarkdownBlockView: View {
         }
     }
 
+    private func tableView(_ table: MarkdownTable) -> some View {
+        let width = max(100, min(fontSize * 13, 630 / CGFloat(table.alignments.count)))
+        return ScrollView(.horizontal) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(table.rows.indices, id: \.self) { row in
+                    let base = row * table.alignments.count
+                    HStack(alignment: .top, spacing: 0) {
+                        ForEach(table.alignments.indices, id: \.self) { column in
+                            let cells = table.rows[row]
+                            let text = cells.indices.contains(column) ? cells[column] : AttributedString()
+                            let alignment = table.alignments[column]
+                            let hits = previewRowMatches(in: searchMatches, segmentIndex: base + column)
+                            PreviewSearchText(text: applyingPreviewSearchHighlights(
+                                to: text.applyingMarkdownTheme(theme.colors), matches: hits,
+                                activeMatchID: activeMatchID, colors: theme.colors
+                            ), matches: hits, activeMatchID: activeMatchID)
+                                .font(.system(size: fontSize, weight: row == 0 ? .semibold : .regular))
+                                .foregroundStyle(theme.colors.text)
+                                .textSelection(.enabled)
+                                .accessibilityAddTraits(row == 0 ? .isHeader : [])
+                                .multilineTextAlignment(alignment == .center ? .center : alignment == .trailing ? .trailing : .leading)
+                                .padding(8)
+                                .frame(width: width, alignment: alignment == .center ? .center : alignment == .trailing ? .trailing : .leading)
+                        }
+                    }
+                    .background(row == 0 ? theme.colors.codeBackground : Color.clear)
+                    .overlay(alignment: .bottom) { Rectangle().fill(theme.colors.divider).frame(height: 1) }
+                    .id(PreviewListRowID(blockLine: block.lineNumber, segmentIndex: base))
+                }
+            }
+        }
+        .padding(.bottom, 12)
+    }
+
     private func highlighted(_ text: AttributedString, segmentIndex: Int) -> AttributedString {
         applyingPreviewSearchHighlights(
             to: text.applyingMarkdownTheme(theme.colors),
-            matches: searchMatches.filter { $0.segmentIndex == segmentIndex },
+            matches: previewRowMatches(in: searchMatches, segmentIndex: segmentIndex),
             activeMatchID: activeMatchID,
             colors: theme.colors
         )
@@ -398,6 +512,9 @@ struct ListBlockView: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.editorFontSize) private var fontSize
 
+    @Environment(\.l10n) private var strings
+    var toggleTask: ((TaskMarker) -> Void)? = nil
+
     private func bulletSymbol(for indent: Int) -> String {
         switch indent % 3 {
         case 0:  return "•"
@@ -410,19 +527,32 @@ struct ListBlockView: View {
         LazyVStack(alignment: .leading, spacing: 4) {
             ForEach(items.indices, id: \.self) { index in
                 let item = items[index]
-                let rowMatches = previewRowMatches(in: searchMatches, segmentIndex: index)
+                let matches = previewRowMatches(in: searchMatches, segmentIndex: index)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(ordered ? "\(item.displayNumber ?? 1)." : bulletSymbol(for: item.indent))
-                        .font(.system(size: fontSize))
-                        .foregroundStyle(theme.colors.secondaryText)
-                        .monospacedDigit()
-                        .frame(minWidth: ordered ? 20 : 10, alignment: .trailing)
+                    if ordered || item.task == nil {
+                        Text(ordered ? "\(item.displayNumber ?? 1)." : bulletSymbol(for: item.indent))
+                            .font(.system(size: fontSize))
+                            .foregroundStyle(theme.colors.secondaryText)
+                            .monospacedDigit()
+                            .frame(minWidth: ordered ? 20 : 10, alignment: .trailing)
+                    }
+                    if let task = item.task {
+                        Toggle(isOn: Binding(get: { task.checked }, set: { checked in
+                            if checked != task.checked { toggleTask?(task) }
+                        })) {
+                            Text(item.text.characters.isEmpty ? strings.taskLabel : String(item.text.characters))
+                        }
+                        .toggleStyle(.checkbox)
+                        .labelsHidden()
+                        .tint(theme.colors.accent)
+                        .disabled(toggleTask == nil)
+                    }
                     PreviewSearchText(text: applyingPreviewSearchHighlights(
                         to: item.text.applyingMarkdownTheme(theme.colors),
-                        matches: rowMatches,
+                        matches: matches,
                         activeMatchID: activeMatchID,
                         colors: theme.colors
-                    ), matches: rowMatches,
+                    ), matches: matches,
                                       activeMatchID: activeMatchID)
                         .font(.system(size: fontSize))
                         .foregroundStyle(theme.colors.text)

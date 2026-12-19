@@ -1,6 +1,10 @@
 import SwiftUI
 import AppKit
 
+extension EnvironmentValues {
+    @Entry var previewSearchRevealRequest = 0
+}
+
 private struct ActivePreviewMatch: TextAttribute {}
 
 /// Retains SwiftUI Text selection, links, accessibility and shaping. Only the
@@ -10,6 +14,7 @@ struct PreviewSearchText: View {
     let text: AttributedString
     let matches: [PreviewSearchMatch]
     let activeMatchID: Int?
+    @Environment(\.previewSearchRevealRequest) private var revealRequest
 
     var body: some View {
         if let match = matches.first(where: { $0.id == activeMatchID }),
@@ -21,7 +26,7 @@ struct PreviewSearchText: View {
                 .backgroundPreferenceValue(Text.LayoutKey.self) { layouts in
                     GeometryReader { geometry in
                         if let target = activeBounds(in: layouts, geometry: geometry) {
-                            PreviewMatchScrollAnchor(match: match, rect: target)
+                            PreviewMatchScrollAnchor(match: match, rect: target, revealRequest: revealRequest)
                                 .allowsHitTesting(false)
                                 .accessibilityHidden(true)
                         }
@@ -60,13 +65,14 @@ struct PreviewSearchText: View {
 private struct PreviewMatchScrollAnchor: NSViewRepresentable {
     let match: PreviewSearchMatch
     let rect: CGRect
+    let revealRequest: Int
 
     func makeNSView(context: Context) -> PreviewMatchTrackingView {
         PreviewMatchTrackingView()
     }
 
     func updateNSView(_ view: PreviewMatchTrackingView, context: Context) {
-        view.target = PreviewMatchTrackingView.Target(match: match, rect: rect)
+        view.target = PreviewMatchTrackingView.Target(match: match, rect: rect, revealRequest: revealRequest)
     }
 }
 
@@ -74,6 +80,7 @@ private final class PreviewMatchTrackingView: NSView {
     struct Target: Equatable {
         let match: PreviewSearchMatch
         let rect: CGRect
+        let revealRequest: Int
     }
 
     var target: Target? {

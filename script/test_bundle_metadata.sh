@@ -46,8 +46,8 @@ if [[ "$icon_name" != "AppIcon" || ! -f "$app_path/Contents/Resources/AppIcon.ic
     exit 1
 fi
 
-if [[ "$short_version" != "1.0.2" || "$build_version" != "29" || "$release_channel" != "Stable" ]]; then
-    print -u2 "FAIL: expected MarkD 1.0.2 Stable (build 29), found $short_version $release_channel (build $build_version)"
+if [[ "$short_version" != "1.1" || "$build_version" != "36" || "$release_channel" != "Stable" ]]; then
+    print -u2 "FAIL: expected MarkD 1.1 Stable (build 36), found $short_version $release_channel (build $build_version)"
     exit 1
 fi
 
@@ -71,4 +71,8 @@ if [[ ! -x "$sparkle/Sparkle" || ! -d "$sparkle/XPCServices/Installer.xpc" ||
     exit 1
 fi
 
+if [[ $(plutil -extract CFBundleIdentifier raw -o - "$plist") != "com.Andres.MarkD" ]]; then
+    print -u2 "FAIL: the stable bundle identifier must match the previous release"
+    exit 1
+fi
 print "BundleMetadataTests: passed"
