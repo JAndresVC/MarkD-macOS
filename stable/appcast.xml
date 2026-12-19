@@ -4,6 +4,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>MarkD</title>
         <item>
+            <title>1.1</title>
+            <pubDate>Sat, 19 Dec 2026 06:04:20 GMT</pubDate>
+            <sparkle:version>36</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/JAndresVC/MarkD-macOS/releases/download/v1.1.0-dmg/MarkD-1.1-build36-Notarized.dmg" length="4292798" type="application/octet-stream" sparkle:edSignature="7Iawj+gBWM28jzAPe7BLsd6OHdAjwS32US3TJhEA16BnqdaoSDK8+cPNwsN6IlTKirbwreTsNpH/HAMuyQA5AQ=="></enclosure>
+        </item>
+        <item>
             <title>1.0.2</title>
             <pubDate>Mon, 14 Dec 2026 00:49:24 -0600</pubDate>
             <sparkle:version>29</sparkle:version>
@@ -14,6 +23,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: xKqOc7/qQsTdF0gQGRewbKZpKgkDzsesbVvKXUoxOE/D9MkiF4KarQ80Woq6NwLiCtJ1Iq6jPbNwIULKEPvfAA==
-length: 1137
+edSignature: ukTrIdk29hIHiCd+wmtKvHrbBj5SF03pVugFzMKNIyE49UZU5ZuJ48g1ihwFx7C6LkewZhOYAhGjzafH0tgUCA==
+length: 1844
 -->
